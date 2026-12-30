@@ -1,0 +1,34 @@
+#![dialect(Rust)]
+//! `fc-base`: the foundation of `libraries/fc`.
+//!
+//! Ported from `libraries/fc/src/string.cpp`, `libraries/fc/include/fc/string.hpp`,
+//! `libraries/fc/src/utf8.cpp`, `libraries/fc/include/fc/utf8.hpp` and the
+//! vendored utf8cpp headers in `libraries/fc/src/utf8/`.
+//!
+//! Also ported here: `fc/variant.hpp` with `src/variant.cpp`,
+//! `fc/variant_object.hpp` with `src/variant_object.cpp`, and
+//! `fc/optional.hpp`.
+//!
+//! The platform headers continue in `exception`, `reflect`, `static_variant`,
+//! `uint128`, `safe`, `time`, `container`, `bloom_filter`, `popcount` and
+//! `log`, each with the `libraries/fc` source it came from in its module
+//! documentation.
+#![targets("x86_64-linux")]
+
+pub mod string;
+pub mod utf8;
+pub mod optional;
+pub mod variant;
+pub mod variant_object;
+pub mod exception;
+pub mod reflect;
+pub mod stacktrace;
+pub mod static_variant;
+pub mod uint128;
+pub mod safe;
+pub mod time;
+pub mod container;
+pub mod bloom_filter;
+pub mod popcount;
+pub mod log;
+pub mod async_job;

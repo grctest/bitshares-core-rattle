@@ -1,0 +1,12 @@
+#![dialect(Rust)]
+//! `chain-types`: the chain's shared types.
+//!
+//! Migrated from `libraries/chain/include/graphene/chain` (types, config,
+//! exceptions, immutable parameters). Implementation-space object ids live
+//! here; protocol types come from `protocol-types`.
+#![targets("x86_64-linux")]
+
+pub mod config;
+pub mod exceptions;
+pub mod impl_ids;
+pub mod immutable_chain_parameters;

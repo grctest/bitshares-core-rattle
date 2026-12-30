@@ -1,0 +1,62 @@
+#![dialect(Rust)]
+//! `parity-vectors`: the shared golden-vector and differential harness.
+//!
+//! Migrated from `tests/common/`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `database_fixture.hpp`, `database_fixture.cpp` | [`database_fixture`] |
+//! | the actor macros of `database_fixture.hpp` | [`actors`] |
+//! | the genesis setup inside the fixture (`init_genesis`) | [`genesis`] |
+//! | `utils.hpp` (`generate_private_key`, `wait_for`) | [`keys`] |
+//! | `program_options_util.hpp` (`fc::set_option`) | [`options`] |
+//! | `init_unit_test_suite.hpp` (genesis timestamp, ES URL) | [`options`] |
+//! | `genesis_file_util.hpp` (`create_genesis_file`) | [`genesis`] |
+//! | the `BOOST_CHECK`/`BOOST_REQUIRE` assertion helpers | [`assertion`] |
+//! | the parity corpus format (new, no C++ source) | [`corpus`] |
+//! | scratch directories (new, replaces `fc::temp_directory`) | [`util`] |
+//!
+//! ## The database fixture
+//!
+//! [`database_fixture::DatabaseFixture`] drives a `chain_core::Database`
+//! directly: it applies a genesis state, produces and pushes blocks, creates
+//! accounts, assets, witnesses and committee members, issues assets and
+//! transfers them, and signs transactions. Where the C++ fixture boots the
+//! whole `graphene::app::application` with its plugins, this port provides
+//! [`database_fixture::FixtureOptions`] and the [`genesis`] seam instead.
+//!
+//! The database is opened in a scratch directory, as the C++ fixture opens
+//! the application in an `fc::temp_directory`: the block database needs files
+//! even when the object database is otherwise in memory. The directory is
+//! removed when the fixture is dropped.
+//!
+//! The C++ fixture's destructor verifies asset supplies. Rust has no
+//! equivalent of Boost.Test's fixture object, so the checks are an explicit
+//! [`database_fixture::DatabaseFixture::shutdown`] plus
+//! [`database_fixture::DatabaseFixture::verify_asset_supplies`]; `Drop` only
+//! closes the database and removes the directory, since a destructor cannot
+//! fail a test.
+//!
+//! ## What is deferred, and why
+//!
+//! - `elasticsearch.{hpp,cpp}`: the helpers are curl requests to a running
+//!   Elasticsearch; the elasticsearch plugin and the `util-elasticsearch-client`
+//!   crate are not part of this crate's dependencies yet.
+//! - `simulated_network.{hpp,cpp}`: it subclasses the P2P `node`; the net
+//!   crates are a later wave.
+//! - `clearable_block`: the Rust [`protocol::core::block::SignedBlock`] has no
+//!   cached merkle root, signee or block id, so there is nothing to clear.
+//! - The plugin-dependent fixture helpers (account/market history,
+//!   elasticsearch, printing, and the order, pool, fund, credit and HTLC
+//!   wrappers): see the [`database_fixture`] module docs for the full list.
+#![targets("x86_64-linux")]
+
+pub mod actors;
+pub mod assertion;
+pub mod corpus;
+pub mod oracle_vectors;
+pub mod database_fixture;
+pub mod genesis;
+pub mod keys;
+pub mod options;
+pub mod util;

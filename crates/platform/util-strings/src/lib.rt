@@ -1,0 +1,65 @@
+#![dialect(Rust)]
+//! Pilot port of `libraries/utilities/string_escape.cpp`.
+//!
+//! Tier L1: plain Rattle, memory safety only. The functional specification is
+//! in `specs/Lib.antt`; contracts and proofs are the phase-2 follow-up (see
+//! `README.md` in this crate).
+#![targets("x86_64-linux")]
+
+/// Escape a byte string for inclusion in generated C source code.
+///
+/// The result is wrapped in double quotes. The characters
+/// `\a \b \t \n \v \f \r \\ "` are escaped with a backslash; every other byte
+/// is copied unchanged.
+pub fn escape_for_c_source_code(input: &[u8]) -> Vec<u8> {
+    let mut out = Vec::new();
+    out.push(34); // opening double quote
+    let mut i = 0;
+    while i < input.len() {
+        match input[i] {
+            7 => {
+                out.push(92);
+                out.push(97); // \a
+            }
+            8 => {
+                out.push(92);
+                out.push(98); // \b
+            }
+            9 => {
+                out.push(92);
+                out.push(116); // \t
+            }
+            10 => {
+                out.push(92);
+                out.push(110); // \n
+            }
+            11 => {
+                out.push(92);
+                out.push(118); // \v
+            }
+            12 => {
+                out.push(92);
+                out.push(102); // \f
+            }
+            13 => {
+                out.push(92);
+                out.push(114); // \r
+            }
+            92 => {
+                out.push(92);
+                out.push(92); // backslash
+            }
+            34 => {
+                out.push(92);
+                out.push(34); // quote
+            }
+            c => out.push(c),
+        }
+        i += 1;
+    }
+    out.push(34); // closing double quote
+    out
+}
+
+pub mod words;
+pub mod word_access;

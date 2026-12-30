@@ -1,0 +1,37 @@
+-- Functional specification for the pilot port of
+-- libraries/utilities/string_escape.cpp.
+--
+-- Phase 2 turns these definitions into contracts:
+--   ensures { result.now ≡ quoted input.now }
+-- and proves escape_for_c_source_code against them.
+--
+-- This file is written but not yet checked; the Rattle toolchain is not built
+-- in this workspace yet.
+
+from Prim.Native.Nat use ℕ
+from native.Bool use eqb
+from std.Bool use cond
+from std.List use List, [], ◌++◌, ◌∷◌
+
+-- The escape sequence for one byte, as a list of bytes.
+abbrev pub esc : ℕ → List ℕ
+esc c =
+  cond (eqb c 7)  [ 92, 97 ]   -- \a
+  (cond (eqb c 8)  [ 92, 98 ]   -- \b
+  (cond (eqb c 9)  [ 92, 116 ]  -- \t
+  (cond (eqb c 10) [ 92, 110 ]  -- \n
+  (cond (eqb c 11) [ 92, 118 ]  -- \v
+  (cond (eqb c 12) [ 92, 102 ]  -- \f
+  (cond (eqb c 13) [ 92, 114 ]  -- \r
+  (cond (eqb c 92) [ 92, 92 ]   -- backslash
+  (cond (eqb c 34) [ 92, 34 ]   -- double quote
+  [ c ]))))))))
+
+-- Escape every byte of a list.
+abbrev pub escaped : List ℕ → List ℕ
+escaped [] = []
+escaped (c ∷ rest) = esc c ++ escaped rest
+
+-- The whole C source literal, including its quotes.
+abbrev pub quoted : List ℕ → List ℕ
+quoted xs = 34 ∷ escaped xs ++ [ 34 ]

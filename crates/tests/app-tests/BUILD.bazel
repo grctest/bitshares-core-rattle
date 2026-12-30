@@ -1,0 +1,23 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The application test suite of tests/app/main.cpp.
+# The configuration cases run against app-core; the node and
+# application_impl cases are documented placeholders (see src/app.rs).
+rattle_library(
+    name = "app_tests",
+    deps = [
+        "@rattle//library/std",
+        "//crates/app/app-core:app_core",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/chain/chain-genesis:chain_genesis",
+        "//crates/net/net-core:net_core",
+        "//crates/net/net-peer:net_peer",
+        "//crates/net/net-node:net_node",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-net:platform_net",
+        "//crates/protocol/protocol:protocol",
+        "//crates/tests/parity-vectors:parity_vectors",
+        "//crates/platform/util-misc:util_misc",
+    ],
+)

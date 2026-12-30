@@ -1,0 +1,35 @@
+#![dialect(Rust)]
+//! `tool-size-checker`: the static size checker from `programs/size_checker`.
+//!
+//! The C++ program does three things:
+//!
+//! 1. a throw-away simulation of 30 days of block production over 50
+//!    witnesses, dumped through `idump` ([`witness`]);
+//! 2. for every alternative of the 78-variant `operation` union, a record of
+//!    its C++ type name, `sizeof` and packed wire size, sorted by memory size
+//!    and printed as a JSON array ([`operation_sizes`]);
+//! 3. two `idump`s of `signed_block`, plus the `block_header` line on
+//!    standard error ([`run`]).
+//!
+//! The C++ `main` is [`run::run`]: it returns the captured streams and exit
+//! code instead of writing to the process streams, so it can be tested.
+//!
+//! ## Differences from the C++
+//!
+//! - `sizeof(T)` is the size of the Rust port's layout, which is not the C++
+//!   layout. The wire sizes are the real packed sizes and do match.
+//! - `rand()` is the C library's, whose sequence differs per platform. The
+//!   port reproduces glibc's `random()` ([`glibc_rand`]), which is what the
+//!   Linux reference build uses.
+//! - The `idump` lines are plain lines on standard error instead of going
+//!   through the `fc` logger, whose console formatting is a runtime setting.
+//!
+//! The C++ is a standalone executable; this crate root is `lib.rt` (as in
+//! `tool-genesis`) because the workspace's `rust_check.py` only checks
+//! library roots, and `run` is the ported `main`.
+#![targets("x86_64-linux")]
+
+pub mod glibc_rand;
+pub mod operation_sizes;
+pub mod run;
+pub mod witness;

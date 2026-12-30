@@ -1,0 +1,20 @@
+#![dialect(Rust)]
+//! `test-tools`: the block-generation and load-test helpers, ported.
+//!
+//! One module per source file:
+//!
+//! | C++ / script | Here |
+//! |---|---|
+//! | `tests/generate_empty_blocks/main.cpp` | [`generate_empty_blocks`] |
+//! | `tests/intense/api_stress.py` | [`api_stress`] |
+//!
+//! Neither file is a Boost test: the first is a program and the second a
+//! Python stress script. The modules port their logic and test what can run
+//! in the harness, documenting the parts that need a live node.
+//!
+//! Check with `python3 tools/rust_check.py test-tools` or
+//! `python3 tools/rattle_build.py test_tools`.
+#![targets("x86_64-linux")]
+
+pub mod generate_empty_blocks;
+pub mod api_stress;

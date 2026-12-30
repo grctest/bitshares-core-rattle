@@ -1,0 +1,43 @@
+#![dialect(Rust)]
+//! `wallet-api`: the BitShares wallet library.
+//!
+//! Migrated from `libraries/wallet`: the wallet file, its key management and
+//! encryption, transaction building, signing, broadcasting, and the wallet's
+//! JSON API surface.
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `wallet.cpp`, `wallet_api_impl.cpp` | [`wallet`] |
+//! | `wallet_sign.cpp` | [`wallet`], [`keys`] |
+//! | `wallet_builder.cpp` | [`builder`] |
+//! | `wallet_account.cpp`, `wallet_asset.cpp`, `wallet_transfer.cpp`, `wallet_voting.cpp` | [`api`] |
+//! | `wallet_network.cpp` | [`network`] |
+//! | `wallet_debug.cpp` | [`debug`] |
+//! | `wallet_results.cpp` | [`results`] |
+//! | `operation_printer.cpp` | [`operation_printer`] |
+//! | `wallet_structs.hpp` | [`wallet_data`], [`objects`] |
+//! | `reflect_util.hpp/cpp` | [`objects`] |
+//!
+//! The wallet talks to a node through the [`remote::RemoteNode`] trait, so the
+//! library is testable without a network: [`fixture::FixtureNode`] is an
+//! in-memory chain database.
+#![targets("x86_64-linux")]
+
+pub mod api_documentation;
+pub mod error;
+pub mod keys;
+pub mod memo;
+pub mod time;
+pub mod wallet_data;
+pub mod objects;
+pub mod remote;
+pub mod fixture;
+pub mod wallet;
+pub mod builder;
+pub mod operation_printer;
+pub mod api;
+pub mod blind;
+pub mod results;
+pub mod network;
+pub mod debug;
+pub mod websocket;

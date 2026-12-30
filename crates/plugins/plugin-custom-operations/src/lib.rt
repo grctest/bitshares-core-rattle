@@ -1,0 +1,19 @@
+#![dialect(Rust)]
+//! `plugin-custom-operations`: arbitrary account storage written through
+//! specially crafted custom operations.
+//!
+//! Migrated from `libraries/plugins/custom_operations`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/custom_operations/custom_objects.hpp` | [`custom_objects`] |
+//! | `include/graphene/custom_operations/custom_operations.hpp`, `custom_operations.cpp` | [`custom_operations`] |
+//! | `include/graphene/custom_operations/custom_evaluators.hpp`, `custom_evaluators.cpp` | [`custom_evaluators`] |
+//! | `include/graphene/custom_operations/custom_operations_plugin.hpp`, `custom_operations_plugin.cpp` | [`custom_operations_plugin`] |
+#![targets("x86_64-linux")]
+
+pub mod custom_objects;
+pub mod custom_operations;
+pub mod custom_evaluators;
+pub mod custom_operations_plugin;
+pub mod storage_api;

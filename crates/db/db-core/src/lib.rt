@@ -1,0 +1,27 @@
+#![dialect(Rust)]
+//! `db-core`: the object database, generic indices, undo database and object
+//! identity of BitShares Core.
+//!
+//! Migrated from `libraries/db`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/db/object.hpp` | [`object`] |
+//! | `include/graphene/db/index.hpp`, `index.cpp` | [`index`] |
+//! | `include/graphene/db/generic_index.hpp` | [`generic_index`] |
+//! | `include/graphene/db/simple_index.hpp` | [`simple_index`] |
+//! | `include/graphene/db/object_database.hpp`, `object_database.cpp` | [`object_database`] |
+//! | `include/graphene/db/undo_database.hpp`, `undo_database.cpp` | [`undo_database`] |
+//!
+//! `boost::multi_index` is replaced by explicit `BTreeMap`/`BTreeSet`/
+//! `HashMap` index structures declared with the `multi_index!` macro; see
+//! [`generic_index`] for the mapping of each boost index kind.
+#![targets("x86_64-linux")]
+
+pub mod object;
+pub mod concrete;
+pub mod index;
+pub mod generic_index;
+pub mod simple_index;
+pub mod undo_database;
+pub mod object_database;

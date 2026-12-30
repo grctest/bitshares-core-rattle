@@ -1,0 +1,26 @@
+#![dialect(Rust)]
+//! `platform-crypto`: the cryptographic primitives BitShares needs.
+//!
+//! Rattle's standard library has no crypto. Native pure-Rattle
+//! implementations live here and replace the OpenSSL FFI bridge primitive by
+//! primitive (trust-ledger entry TL-0001).
+#![targets("x86_64-linux")]
+
+pub mod aes;
+pub mod bigint;
+pub mod city;
+pub mod crc;
+pub mod ecc;
+pub mod hash160;
+pub mod hmac;
+pub mod pbkdf2;
+pub mod pedersen;
+pub mod rand;
+pub mod rangeproof;
+pub mod ripemd160;
+pub mod secp256k1;
+pub mod sha1;
+pub mod sha224;
+pub mod sha256;
+pub mod sha512;
+pub mod u256;

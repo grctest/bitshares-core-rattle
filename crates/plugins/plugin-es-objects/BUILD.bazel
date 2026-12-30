@@ -1,0 +1,20 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/plugins/es_objects: indexes blockchain objects into
+# Elasticsearch from the database's object-change notifications.
+rattle_library(
+    name = "plugin_es_objects",
+    deps = [
+        "@rattle//library/std",
+        "//crates/app/app-core:app_core",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/chain/chain-types:chain_types",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-net:platform_net",
+        "//crates/platform/platform-thread:platform_thread",
+        "//crates/platform/util-elasticsearch-client:util_elasticsearch_client",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/protocol/protocol:protocol",
+    ],
+)

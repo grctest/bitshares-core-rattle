@@ -1,0 +1,11 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "chain_types",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/protocol/protocol:protocol",
+    ],
+)

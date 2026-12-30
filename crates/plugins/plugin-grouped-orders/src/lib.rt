@@ -1,0 +1,35 @@
+#![dialect(Rust)]
+//! `plugin-grouped-orders`: the grouped limit-order book.
+//!
+//! Migrated from `libraries/plugins/grouped_orders`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `grouped_orders_plugin.hpp` (`limit_order_group_key`, `limit_order_group_data`) | [`group`] |
+//! | `grouped_orders_plugin.cpp` (`limit_order_group_index`) | [`group::LimitOrderGroupIndex`] |
+//! | `grouped_orders_plugin.hpp`/`.cpp` (`grouped_orders_plugin`, `detail::grouped_orders_plugin_impl`) | [`plugin`] |
+//! | `app/api.cpp` (`orders_api::get_tracked_groups`, `get_grouped_limit_orders`) | [`api`] |
+//!
+//! The plugin keeps a secondary index on the limit orders: for each tracked
+//! group (a percentage such as 10 for 0.1%) it merges the orders of one market
+//! into price ranges, so the API can answer an order-book summary without
+//! walking every order.
+//!
+//! # Deliberate differences
+//!
+//! - `std::map`/`boost::flat_set` become `BTreeMap`/`BTreeSet`, with the same
+//!   sorted iteration; `limit_order_group_key::operator<` is ported as `Ord`
+//!   (group ascending, then price descending).
+//! - The C++ keeps a raw pointer to the secondary index; here the plugin reads
+//!   it back from the database on demand, and the API returns a copy of the
+//!   group map where C++ returns a reference.
+//! - `fc::exception`s become [`error::GroupedOrdersError`].
+//! - `applied_block` connections have no port yet; the index is kept current by
+//!   the object-database notifications (insert/modify/remove), which is what
+//!   the C++ index relies on too.
+#![targets("x86_64-linux")]
+
+pub mod api;
+pub mod error;
+pub mod group;
+pub mod plugin;

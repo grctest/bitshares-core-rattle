@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Pilot crate: port of libraries/utilities/string_escape.cpp.
+# The crate name comes from this target name; proofs would import
+# Rattle.util_strings.*.
+rattle_library(
+    name = "util_strings",
+    deps = ["@rattle//library/std"],
+)

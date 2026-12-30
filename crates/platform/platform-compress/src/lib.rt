@@ -1,0 +1,14 @@
+#![dialect(Rust)]
+//! `platform-compress`: zlib/DEFLATE support.
+//!
+//! Ported from the compression surface that `libraries/fc` exposes
+//! (`fc/compress/zlib.hpp`, `fc/src/compress/zlib.cpp`), which wraps the
+//! system zlib. The decoder supports stored, fixed and dynamic blocks; the
+//! encoder emits a greedy LZ77 + fixed-Huffman block (falling back to stored
+//! blocks for incompressible input).
+#![targets("x86_64-linux")]
+
+pub mod adler32;
+pub mod deflate;
+pub mod inflate;
+pub mod zlib;

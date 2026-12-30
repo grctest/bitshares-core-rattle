@@ -1,0 +1,92 @@
+#![dialect(Rust)]
+//! `chain-tests`: the chain test suite, ported from `tests/tests/`.
+//!
+//! One module per C++ file. The shared harness is [`test_setup`], the fixture
+//! helpers live in [`helpers`], and every test case keeps the C++ name (the
+//! Boost cases are already snake_case).
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `main.cpp` (the Boost.Test init) | [`test_setup`] |
+//! | `serialization_tests.cpp` | [`serialization_tests`] |
+//! | `database_tests.cpp` | [`database_tests`] |
+//! | `asset_tests.cpp` | [`asset_tests`] |
+//! | `basic_tests.cpp` | [`basic_tests`] |
+//! | `bitasset_tests.cpp` | [`bitasset_tests`] |
+//! | `block_tests.cpp` | [`block_tests`] |
+//! | `bsip48_75_tests.cpp` | [`bsip48_75_tests`] |
+//! | `call_order_tests.cpp` | [`call_order_tests`] |
+//! | `bsip85_tests.cpp` | [`bsip85_tests`] |
+//! | `bsip86_tests.cpp` | [`bsip86_tests`] |
+//! | `app_util_tests.cpp` | [`app_util_tests`] |
+//! | `wallet_tests.cpp` | [`wallet_tests`] |
+//! | `asset_api_tests.cpp` | [`asset_api_tests`] |
+//! | `login_api_tests.cpp` | [`login_api_tests`] |
+//! | `confidential_tests.cpp` | [`confidential_tests`] |
+//! | `credit_offer_tests.cpp` | [`credit_offer_tests`] |
+//! | `grouped_orders_api_tests.cpp` | [`grouped_orders_api_tests`] |
+//! | `network_broadcast_api_tests.cpp` | [`network_broadcast_api_tests`] |
+//! | `api_limit_tests.cpp` | [`api_limit_tests`] |
+//! | `authority_tests.cpp` | [`authority_tests`] |
+//! | `custom_operations.cpp` | [`custom_operations`] |
+//! | `smartcoin_tests.cpp` | [`smartcoin_tests`] |
+//! | `uia_tests.cpp` | [`uia_tests`] |
+//! | `force_settle_fee_tests.cpp` | [`force_settle_fee_tests`] |
+//! | `force_settle_match_tests.cpp` | [`force_settle_match_tests`] |
+//! | `margin_call_fee_tests.cpp` | [`margin_call_fee_tests`] |
+//! | `settle_tests.cpp` | [`settle_tests`] |
+//!
+//! All C++ chain-test files are ported. Check with
+//! `python3 tools/rust_check.py chain-tests` (host filter) and
+//! `python3 tools/rattle_tests.py chain-tests` (real Rattle test runner).
+#![targets("x86_64-linux")]
+
+pub mod test_setup;
+pub mod helpers;
+pub mod api_limit_tests;
+pub mod app_util_tests;
+pub mod asset_api_tests;
+pub mod asset_tests;
+pub mod authority_tests;
+pub mod basic_tests;
+pub mod bitasset_tests;
+pub mod block_tests;
+pub mod bsrm_basic_tests;
+pub mod bsrm_indvd_settlement_tests;
+pub mod bsrm_no_settlement_tests;
+pub mod bsip48_75_tests;
+pub mod bsip85_tests;
+pub mod bsip86_tests;
+pub mod call_order_tests;
+pub mod confidential_tests;
+pub mod credit_offer_tests;
+pub mod custom_authority_tests;
+pub mod custom_operations;
+pub mod database_api_tests;
+pub mod database_tests;
+pub mod fee_tests;
+pub mod force_settle_fee_tests;
+pub mod force_settle_match_tests;
+pub mod grouped_orders_api_tests;
+pub mod history_api_tests;
+pub mod htlc_tests;
+pub mod liquidity_pool_tests;
+pub mod login_api_tests;
+pub mod margin_call_fee_tests;
+pub mod market_fee_sharing_tests;
+pub mod market_tests;
+pub mod market_rounding_tests;
+pub mod network_broadcast_api_tests;
+pub mod operation_tests;
+pub mod operation_tests2;
+pub mod oso_take_profit_order_tests;
+pub mod pob_tests;
+pub mod samet_fund_tests;
+pub mod serialization_tests;
+pub mod settle_tests;
+pub mod swan_tests;
+pub mod simple_maker_taker_fee_tests;
+pub mod smartcoin_tests;
+pub mod uia_tests;
+pub mod voting_tests;
+pub mod wallet_tests;

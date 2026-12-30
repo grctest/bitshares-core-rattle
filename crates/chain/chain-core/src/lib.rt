@@ -1,0 +1,153 @@
+#![dialect(Rust)]
+//! `chain-core`: the BitShares chain object model.
+//!
+//! Migrated from `libraries/chain/include/graphene/chain/*_object.hpp`, the
+//! matching `*_object.cpp`, `small_objects.cpp`, `fba_object.cpp`,
+//! `special_authority_evaluation.cpp` and `vote_count.hpp`.
+//!
+//! This is the chain port: the objects, their indices and their
+//! serialization, the core database machinery (index registration, block and
+//! transaction application, undo, the fork and block databases), the market
+//! engine, and the operation evaluators (one module per C++
+//! `*_evaluator.cpp`, with `evaluator` for the shared fee machinery). The
+//! genesis loader lives in `chain-genesis` (`db_genesis::init_genesis`), which
+//! builds on this crate's database and types.
+//!
+//! Every object is a `graphene::db::object` subclass in C++. Here it is a
+//! plain struct with an [`ObjectBase`](prelude::ObjectBase) field `base`, an
+//! [`AbstractObject`](prelude::AbstractObject) impl naming its typed id, and a
+//! [`multi_index!`](prelude::multi_index) container for the indices that the
+//! C++ declares in `indexed_by`.
+//!
+//! # Source map
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `database.hpp`, `database.cpp` | [`database`] |
+//! | `db_init.cpp` | [`db_init`] |
+//! | `db_block.cpp` | [`db_block`] |
+//! | `db_getter.cpp` | [`db_getter`] |
+//! | `db_debug.cpp` | [`db_debug`] |
+//! | `db_with.hpp` | [`db_with`] |
+//! | `block_database.hpp`, `block_database.cpp` | [`block_database`] |
+//! | `fork_database.hpp`, `fork_database.cpp` | [`fork_database`] |
+//! | `account_object.hpp`, `account_object.cpp` | [`account`] |
+//! | `asset_object.hpp`, `asset_object.cpp` | [`asset`] |
+//! | `balance_object.hpp` | [`balance`] |
+//! | `block_summary_object.hpp` | [`history`] |
+//! | `budget_record_object.hpp` | [`governance`] |
+//! | `buyback_object.hpp` | [`misc`] |
+//! | `chain_property_object.hpp` | [`global`] |
+//! | `committee_member_object.hpp` | [`governance`] |
+//! | `confidential_object.hpp` | [`misc`] |
+//! | `credit_offer_object.hpp` | [`defi`] |
+//! | `custom_authority_object.hpp` | [`custom_authority`] |
+//! | `fba_object.hpp`, `fba_object.cpp`, `fba_accumulator_id.hpp` | [`fba`] |
+//! | `global_property_object.hpp` | [`global`] |
+//! | `htlc_object.hpp` | [`htlc`] |
+//! | `liquidity_pool_object.hpp` | [`defi`] |
+//! | `market_object.hpp`, `market_object.cpp` | [`market`] |
+//! | `node_property_object.hpp` | [`misc`] |
+//! | `operation_history_object.hpp` | [`history`] |
+//! | `proposal_object.hpp`, `proposal_object.cpp` | [`proposal`] |
+//! | `samet_fund_object.hpp` | [`defi`] |
+//! | `special_authority_object.hpp` | [`misc`] |
+//! | `ticket_object.hpp`, `ticket_object.cpp` | [`ticket`] |
+//! | `transaction_history_object.hpp` | [`history`] |
+//! | `vesting_balance_object.hpp`, `vesting_balance_object.cpp` | [`vesting`] |
+//! | `withdraw_permission_object.hpp` | [`withdraw_permission`] |
+//! | `witness_object.hpp` | [`governance`] |
+//! | `witness_schedule_object.hpp` | [`governance`] |
+//! | `worker_object.hpp` | [`governance`] |
+//! | `special_authority_evaluation.hpp`, `.cpp` | [`special_authority_evaluation`] |
+//! | `vote_count.hpp` | [`vote_count`] |
+//!
+//! `immutable_chain_parameters` (reflected in `small_objects.cpp`) lives in
+//! `chain-types`, and the protocol-space and implementation-space id kinds
+//! live in `protocol` and `chain-types`.
+//!
+//! # Index mapping
+//!
+//! Each boost index becomes a field of a `multi_index!` container:
+//!
+//! | `boost::multi_index` | chain-core |
+//! |---|---|
+//! | `ordered_unique` | [`OrderedUnique`](prelude::OrderedUnique) |
+//! | `ordered_non_unique` | [`OrderedNonUnique`](prelude::OrderedNonUnique) |
+//! | `hashed_unique` | [`HashedUnique`](prelude::HashedUnique) |
+//! | `hashed_non_unique` | [`HashedNonUnique`](prelude::HashedNonUnique) |
+//! | `composite_key` | a tuple, or a local `derive(Ord, Hash)` key |
+//! | `composite_key_compare` with `std::greater` | `std::cmp::Reverse` on that component |
+//! | a `price` component | [`market::PriceOrd`], the C++ `price::operator<` as `Ord` |
+//! | `member`/`mem_fun` | the `index_spec!` extractor |
+//! | `tag<by_x>` | the field `by_x` |
+//!
+//! Objects whose header declares no `multi_index` (the singleton properties and
+//! the objects that the C++ database indexes with `sparse_index`) get a
+//! `by_id`-only container.
+//!
+//! # Validation
+//!
+//! Check with `python3 tools/rust_check.py chain-core` (host filter) and
+//! `python3 tools/rattle_build.py chain_core` (real Rattle compiler).
+
+pub mod macros;
+pub mod prelude;
+pub mod helpers;
+pub mod database;
+pub mod block_database;
+pub mod fork_database;
+pub mod hardfork;
+pub mod db_init;
+pub mod db_getter;
+pub mod db_with;
+pub mod db_block;
+pub mod db_update;
+pub mod db_witness_schedule;
+pub mod db_balance;
+pub mod db_notify;
+pub mod db_maint;
+pub mod db_market;
+pub mod evaluator;
+pub mod market_evaluator;
+pub mod assert_evaluator;
+pub mod committee_member_evaluator;
+pub mod witness_evaluator;
+pub mod worker_evaluator;
+pub mod transfer_evaluator;
+pub mod vesting_balance_evaluator;
+pub mod withdraw_permission_evaluator;
+pub mod ticket_evaluator;
+pub mod htlc_evaluator;
+pub mod custom_authority_evaluator;
+pub mod samet_fund_evaluator;
+pub mod balance_evaluator;
+pub mod confidential_evaluator;
+pub mod liquidity_pool_evaluator;
+pub mod credit_offer_summary;
+pub mod credit_offer_summary_cleanup;
+pub mod credit_offer_evaluator;
+pub mod account_evaluator;
+pub mod asset_evaluator;
+pub mod proposal_evaluator;
+pub mod custom_evaluator;
+pub mod restriction_predicate;
+pub mod db_debug;
+pub mod vote_count;
+pub mod misc;
+pub mod history;
+pub mod global;
+pub mod governance;
+pub mod vesting;
+pub mod account;
+pub mod asset;
+pub mod balance;
+pub mod market;
+pub mod proposal;
+pub mod custom_authority;
+pub mod withdraw_permission;
+pub mod ticket;
+pub mod fba;
+pub mod defi;
+pub mod htlc;
+pub mod special_authority_evaluation;

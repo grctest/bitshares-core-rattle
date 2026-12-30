@@ -1,0 +1,68 @@
+#![dialect(Rust)]
+//! `net-node`: the P2P node.
+//!
+//! Migrated from `libraries/net/node.cpp`, `libraries/net/node_impl.hxx` and
+//! `libraries/net/include/graphene/net/node.hpp`:
+//!
+//! | module | C++ |
+//! |---|---|
+//! | [`node`] | `node.hpp` facade, `node_impl.hxx` state, configuration |
+//! | [`lifecycle`] | connection lifecycle, peer loops, seeds, listening, bandwidth |
+//! | [`dispatch`] | `node_impl::on_message` and the per-message handlers |
+//! | [`sync`] | blockchain item ids, block fetch and the sync backlog |
+//! | [`inventory`] | item inventory, the fetch/advertise loops, broadcast |
+//! | [`peer`] | the peer-list bookkeeping and the peer delegate bridge |
+//! | [`message_cache`] | `blockchain_tied_message_cache` |
+//! | [`delegate`] | `node_delegate` and the statistics-gathering wrapper |
+//! | [`address`] | `address_builder` and its implementations |
+//! | [`error`] | the local error enums that replace fc exceptions |
+//!
+//! ## Threading model
+//!
+//! The C++ node runs on one dedicated `fc::thread` ("p2p"). Every node method
+//! hops to it, and the long-running loops are cooperative fibers that yield
+//! whenever they touch a socket or a promise. This port keeps the same
+//! single-threaded core and maps the machinery as follows:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `fc::thread` + `INVOKE_IN_IMPL` | plain `Rc<RefCell<NodeImpl>>` calls |
+//! | `fc::async` loops | explicit `*_once` step functions a driver calls |
+//! | `fc::promise` waits | `*_triggered` / `*_updated` flags |
+//! | `fc::future::cancel` | [`node::NodeLoopControls`] stop flags |
+//! | `fc::mutex` around peer sets | none: the core is single-threaded |
+//! | `shared_from_this` on peers | `Rc<RefCell<PeerConnection>>` handles |
+//! | peer callbacks into the node | queued [`peer::PeerEvent`]s, drained by [`node::Node::step`] |
+//! | `fc::schedule` timers | the driver calls the step at its own cadence |
+//!
+//! A deployment that wants real concurrency puts each blocking socket
+//! operation on its own thread; the node core stays single-threaded, exactly
+//! like the C++ p2p thread. The peer read path is blocking (as in
+//! `net-peer`), so an embedder drives [`node::Node::step`] and the individual
+//! loops from wherever it can afford to block.
+//!
+//! ## Implemented boundaries
+//!
+//! The transport performs the real secp256k1 ECDH handshake in `net-peer`
+//! (`StcpSocket::do_key_exchange` and cooperative stepping), and
+//! [`node::NodeImpl::shared_secret_override`] remains only as an explicit
+//! test/deployment override. The remaining differences are:
+//!
+//! | Capability | What happens instead |
+//! |---|---|
+//! | fc logging (`dlog`/`ilog`/`wlog`) | no logger is wired into this crate; warnings go to standard error and debug logs are omitted |
+//! | Dedicated p2p thread and fibers | Rattle has no fiber scheduler and `PeerConnection` is not `Send`; explicit single-threaded step functions |
+//! | `fc::git_revision_sha` / timestamp | generated constants [`node::GIT_REVISION_SHA`] and [`node::GIT_REVISION_UNIX_TIMESTAMP`] from `tools/gen_git_revision.py` (environment overrides `GRAPHENE_GIT_REVISION_*`) |
+//! | Delegate call statistics thread hops | calls run directly on the node thread; delay accumulators are zero |
+#![targets("x86_64-linux")]
+
+pub mod address;
+pub mod delegate;
+pub mod dispatch;
+pub mod error;
+pub mod inventory;
+pub mod lifecycle;
+pub mod message_cache;
+pub mod node;
+pub mod peer;
+pub mod sync;

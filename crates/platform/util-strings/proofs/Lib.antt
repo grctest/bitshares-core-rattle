@@ -1,0 +1,22 @@
+-- First platform-tier theorem proofs for `util_strings`.
+--
+-- The functional specification of `escape_for_c_source_code` lives in
+-- `specs/Lib.antt`; these are definitional lemmas about its escape table.
+
+from Prim.Native.Nat use ℕ
+from std.List use List, [], ◌∷◌
+from std.Path use ◌≡◌, refl
+from Rattle.util_strings.specs use esc
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+
+pub esc_bell : esc 7 ≡ [ 92, 97 ]
+unfolding esc
+esc_bell = refl
+
+pub esc_quote : esc 34 ≡ [ 92, 34 ]
+unfolding esc
+esc_quote = refl
+
+pub esc_plain : esc 65 ≡ [ 65 ]
+unfolding esc
+esc_plain = refl

@@ -1,0 +1,38 @@
+#![dialect(Rust)]
+//! `tool-genesis`: the genesis utilities from `programs/genesis_util`.
+//!
+//! The C++ folder builds three executables from its `CMakeLists.txt`; the
+//! migration inventory lists exactly their sources:
+//!
+//! | C++ file | Module |
+//! |---|---|
+//! | `genesis_update.cpp` | [`genesis_update`] |
+//! | `get_dev_key.cpp` | [`get_dev_key`] |
+//! | `convert_address.cpp` | [`convert_address`] |
+//!
+//! Shared helpers live in [`genesis_util`], the error type that replaces
+//! `fc::exception` in [`error`], and the secp256k1 boundary in [`ecc`].
+//!
+//! The three `main` functions become [`genesis_update::run`],
+//! [`get_dev_key::run`] and [`convert_address::run`], which return a
+//! [`genesis_util::RunOutput`] instead of touching the process streams, so
+//! the CLI behavior is testable. There is no `main.rt`: a Rattle crate root is
+//! either `lib.rt` or `main.rt`, and the library form keeps every path
+//! checkable.
+//!
+//! ## secp256k1
+//!
+//! `fc::ecc::private_key::regenerate(seed)` stores the 32-byte secret
+//! ([`ecc::seed_secret`]) and `get_public_key()` uses
+//! `platform_crypto::ecc`'s native secp256k1 scalar multiplication
+//! ([`ecc::Secp256k1`]). A deterministic test deriver remains available only
+//! for tests that need synthetic key bytes. Public-key formatting, address
+//! hashing and WIF encoding are real.
+#![targets("x86_64-linux")]
+
+pub mod convert_address;
+pub mod ecc;
+pub mod error;
+pub mod genesis_update;
+pub mod genesis_util;
+pub mod get_dev_key;

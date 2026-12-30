@@ -1,0 +1,29 @@
+#![dialect(Rust)]
+//! `network_mapper` executable: main.
+#![targets("x86_64-linux")]
+
+use std::io::Write;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let output = match tool_network_mapper::run::run(&args) {
+        Ok(output) => output,
+        Err(error) => {
+            let mut err = std::io::stderr();
+            let _ = writeln!(err, "{error}");
+            std::process::exit(1);
+        }
+    };
+    if !output.stdout.is_empty() {
+        let mut out = std::io::stdout();
+        out.write_all(output.stdout.as_bytes()).expect("writing stdout");
+        out.flush().expect("flushing stdout");
+    }
+    if !output.stderr.is_empty() {
+        let mut err = std::io::stderr();
+        err.write_all(output.stderr.as_bytes()).expect("writing stderr");
+    }
+    if output.exit_code != 0 {
+        std::process::exit(output.exit_code);
+    }
+}

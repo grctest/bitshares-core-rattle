@@ -1,0 +1,16 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/utilities/elasticsearch.cpp and
+# libraries/utilities/include/graphene/utilities/elasticsearch.hpp.
+# The crate name comes from this target name; proofs would import
+# Rattle.util_elasticsearch_client.*.
+rattle_library(
+    name = "util_elasticsearch_client",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-crypto:fc_crypto",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-net:platform_net",
+    ],
+)

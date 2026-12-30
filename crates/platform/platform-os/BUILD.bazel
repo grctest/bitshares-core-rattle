@@ -1,0 +1,12 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/fc/src/filesystem.cpp, libraries/fc/src/interprocess and
+# the matching headers in libraries/fc/include/fc.
+#
+# `file_mapping` and `signals` declare libc functions in `extern "C"` blocks,
+# so the crate names its foreign libraries. An empty list is enough for libc.
+rattle_library(
+    name = "platform_os",
+    deps = ["@rattle//library/std"],
+    cc_deps = [],
+)

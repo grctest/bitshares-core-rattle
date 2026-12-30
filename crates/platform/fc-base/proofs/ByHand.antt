@@ -1,0 +1,21 @@
+-- Hand-written answers for `fc_base`'s generated goals.
+
+from RattleGenerated.Prelude use ThisTarget
+pub from Rattle.core.specs.Lemmas.Auto use auto as default_tactic
+from RattleAssertions.Assertion {𝓁} use Resources
+from RattleOwnership.Setting {𝓁} use Setting
+use Rattle.fc_base.crate.goals {𝓁} as goals
+from Rattle.std.contracts use string-String-read-Hidden
+mod ByHand {𝓁} ⦃this_target : ThisTarget⦄ ⦃R : Resources⦄ ⦃S : Setting⦄ ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ where
+
+pub reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get-by_hand :
+    goals.reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get
+reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get-by_hand known = grind (default_tactic)
+
+pub reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get_mut-by_hand :
+    goals.reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get_mut
+reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-get_mut-by_hand known = grind (default_tactic)
+
+pub reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-type_info-by_hand :
+    goals.reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-type_info
+reflect-impl-MemberOf-Container-for-OptionalField-Container-Member-type_info-by_hand known = grind (default_tactic)

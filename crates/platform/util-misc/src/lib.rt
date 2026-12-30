@@ -1,0 +1,17 @@
+#![dialect(Rust)]
+//! `util-misc`: small utilities from `libraries/utilities`.
+//!
+//! Migrated from `libraries/utilities`: temporary directories, the padding
+//! output stream, the generated git revision constants, WIF key conversion
+//! and the Boost.Program_options glue used by the programs.
+//!
+//! Modules land in the Rust dialect first and are tightened to plain Rattle
+//! with contracts as the verification tier requires.
+#![targets("x86_64-linux")]
+
+pub mod git_revision;
+pub mod key_conversion;
+pub mod padding_ostream;
+pub mod program_options;
+pub mod tempdir;
+pub mod wif_primitives;

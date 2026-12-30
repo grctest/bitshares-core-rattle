@@ -1,0 +1,39 @@
+#![dialect(Rust)]
+//! `plugin-account-history`: the per-account operation history.
+//!
+//! Migrated from `libraries/plugins/account_history`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `account_history_plugin.hpp` (`exceeded_account_object` and its indices) | [`objects`] |
+//! | `account_history_plugin.hpp`/`.cpp` (`account_history_plugin`, `detail::account_history_plugin_impl`) | [`plugin`] |
+//!
+//! The plugin registers the operation-history, account-history and
+//! exceeded-account indices, and after every block links each operation into
+//! the history list of every impacted account, trimming the oldest entries.
+//!
+//! # Deliberate differences
+//!
+//! - The C++ connects a callback to `database::applied_block`. `chain-core`
+//!   has no signal type yet, so the embedder calls
+//!   [`plugin::AccountHistoryPlugin::on_applied_block`] after applying a block
+//!   (the same seam as `app-core`'s `network_broadcast_api`).
+//! - The C++ keeps a `primary_index<operation_history_index>*`; Rust cannot
+//!   keep a borrow into the database, so the index is looked up by its fixed
+//!   id (`1.11`) when its next id is bumped.
+//! - `boost::flat_set`/`flat_map` become `BTreeSet`/`BTreeMap`, with the same
+//!   sorted iteration.
+//! - `fc::exception`s become [`error::AccountHistoryError`].
+//! - `HARDFORK_CORE_265_PASSED` is defined here with the value of
+//!   `libraries/chain/hardfork.d/CORE_265.hf`; `chain-core`'s hardfork module
+//!   does not list it yet.
+//!
+//! # Validation
+//!
+//! Check with `python3 tools/rust_check.py plugin-account-history` or
+//! `python3 tools/rattle_build.py plugin_account_history`.
+#![targets("x86_64-linux")]
+
+pub mod error;
+pub mod objects;
+pub mod plugin;

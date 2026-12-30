@@ -1,0 +1,37 @@
+#![dialect(Rust)]
+//! `platform-net`: addresses, URLs, sockets and HTTP from `libraries/fc`.
+//!
+//! Migrated from `libraries/fc/src/network` and `libraries/fc/include/fc/network`:
+//!
+//! | module | C++ sources |
+//! |---|---|
+//! | [`ip`] | `ip.cpp`, `ip.hpp` |
+//! | [`url`] | `url.cpp`, `url.hpp` |
+//! | [`resolve`] | `resolve.cpp`, `resolve.hpp` |
+//! | [`rate_limiting`] | `rate_limiting.cpp`, `rate_limiting.hpp` |
+//! | [`tcp_socket`] | `tcp_socket.cpp`, `tcp_socket.hpp`, `tcp_socket_io_hooks.hpp` |
+//! | [`udp_socket`] | `udp_socket.cpp`, `udp_socket.hpp` |
+//! | [`http`] | `http/http_connection.cpp`, `http/connection.hpp` |
+//! | [`websocket`] | `http/websocket.cpp`, `http/websocket.hpp` (RFC 6455 with `std` only) |
+//! | [`tls`] | the TLS parts of `http/websocket.cpp` (OpenSSL through FFI) |
+//! | [`transport`] | the plain/TLS stream the websocket runs over |
+//! | [`asio`] | `asio.cpp`, `asio.hpp` (the io thread count) |
+//! | [`rpc`] | `rpc/state.cpp`, `rpc/websocket_api.cpp`, `rpc/api_connection.hpp`, `rpc/cli.cpp` |
+//!
+//! The C++ code is boost::asio over fc's cooperative futures. The ports map
+//! that onto Rust's `std::net` with blocking sockets, and map fc exceptions
+//! onto `std::io::Error` or small local error enums.
+#![targets("x86_64-linux")]
+
+pub mod asio;
+pub mod http;
+pub mod ip;
+pub mod rate_limiting;
+pub mod resolve;
+pub mod rpc;
+pub mod tcp_socket;
+pub mod tls;
+pub mod transport;
+pub mod udp_socket;
+pub mod url;
+pub mod websocket;

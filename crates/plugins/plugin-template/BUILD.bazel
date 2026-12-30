@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/plugins/template_plugin: the plugin template kept as
+# documentation (template_plugin.hpp, template_plugin.cpp).
+rattle_library(
+    name = "plugin_template",
+    deps = [
+        "@rattle//library/std",
+        "//crates/app/app-core:app_core",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/protocol/protocol:protocol",
+    ],
+)

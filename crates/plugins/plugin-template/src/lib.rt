@@ -1,0 +1,26 @@
+#![dialect(Rust)]
+//! `plugin-template`: the BitShares plugin template.
+//!
+//! Migrated from `libraries/plugins/template_plugin`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/template_plugin/template_plugin.hpp` | [`template_plugin::TemplatePlugin`] |
+//! | `template_plugin.cpp` | [`template_plugin`] |
+//!
+//! The template is a minimal plugin: it registers one option, subscribes to
+//! the applied-block signal at group 0 (before the special steps such as
+//! snapshot or next-object-id handling), and logs the block number.
+//!
+//! ## Deliberate differences
+//!
+//! - `chain-core` records notifications instead of exposing `fc::signal`s,
+//!   so the applied-block handler is [`TemplatePlugin::on_block`], called by
+//!   the embedder (or [`TemplatePlugin::drain_notifications`]) instead of a
+//!   Boost signal connection.
+//! - The C++ `template_plugin_impl` keeps a reference back to its plugin;
+//!   the Rust `TemplatePluginImpl` keeps only the option value, because a
+//!   struct cannot hold a reference to its own owner.
+#![targets("x86_64-linux")]
+
+pub mod template_plugin;

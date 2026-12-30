@@ -1,0 +1,51 @@
+#![dialect(Rust)]
+//! `node-witness`: the `witness_node` program.
+//!
+//! Migrated from `programs/witness_node/main.cpp`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | the `bpo::options_description` setup and the `data-dir` handling | [`options`] |
+//! | `node->register_plugin<...>()` for the eleven plugins, the default plugin set and the `account_history`/`elasticsearch` and `api_helper_indexes` checks | [`plugins`] |
+//! | the `--version` text | [`version`] |
+//! | `initialize_genesis_state()` and the genesis loader | [`genesis`] |
+//! | `reset_p2p_node` (in `application.cpp`) | [`p2p`] |
+//! | `fc::rpc::state` and `websocket_api_connection::on_message` | [`jsonrpc`] (re-exported from `platform_net::rpc`) |
+//! | `reset_websocket_server`, `new_connection` and the TLS server | [`rpc`] |
+//! | `application_impl::startup`'s P2P/websocket tail, the signal handlers and `application_impl::shutdown` | [`services`] |
+//! | `main` | [`run::run`] |
+//!
+//! The C++ is a standalone executable. Like the other program ports
+//! (`tool-genesis`, `tool-network-mapper`) this crate root is `lib.rt`,
+//! because the workspace's `rust_check.py` only checks library roots, and
+//! [`run::run`] is the ported `main`.
+//!
+//! ## Ported and remaining boundaries
+//!
+//! Everything main.cpp itself does is ported: option parsing, `--help` and
+//! `--version`, data-directory resolution, configuration loading, plugin
+//! checks/registration/enabling, `initialize`, `startup`, runtime mainnet
+//! genesis loading, the P2P node with `AppNodeDelegate`, plain HTTP and
+//! WebSocket JSON-RPC, TLS RPC, the signal handlers, the single-threaded
+//! driver loop and clean shutdown.
+//!
+//! The remaining boundaries are recorded in `docs/LIMITATIONS.md`:
+//!
+//! - `fc::api<T>` reflection is replaced by the explicit method tables in
+//!   [`rpc::ApiDispatcher`] and `app-core`; plugin API sets are dispatched
+//!   through closures in [`rpc`].
+//! - `saltpass.py`, the standalone Python helper next to `main.cpp`, is not
+//!   part of the node executable (`CMakeLists.txt` builds only `main.cpp`);
+//!   the `api-access` reader itself is ported in `app-core`.
+#![targets("x86_64-linux")]
+
+pub mod error;
+pub mod genesis;
+pub mod jsonrpc;
+pub mod options;
+pub mod p2p;
+pub mod plugins;
+pub mod rpc;
+pub mod run;
+pub mod services;
+pub mod version;

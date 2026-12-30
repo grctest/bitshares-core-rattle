@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "platform_thread",
+    # The cooperative scheduler keeps its task counter in a static and the
+    # running task in a thread_local.
+    const_eval = True,
+    deps = ["@rattle//library/std"],
+)

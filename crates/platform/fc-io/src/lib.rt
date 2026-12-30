@@ -1,0 +1,19 @@
+//! `fc-io`: serialization and stream helpers from `libraries/fc`.
+//!
+//! Migrated from `libraries/fc/src/io` and `libraries/fc/include/fc/io`.
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+pub mod buffered_iostream;
+pub mod datastream;
+pub mod enum_type;
+pub mod fstream;
+pub mod iostream;
+pub mod json;
+pub mod json_relaxed;
+pub mod raw;
+pub mod raw_fwd;
+pub mod raw_variant;
+pub mod sstream;
+pub mod stdio;
+pub mod varint;

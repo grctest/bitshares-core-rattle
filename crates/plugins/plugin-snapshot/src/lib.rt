@@ -1,0 +1,26 @@
+#![dialect(Rust)]
+//! `plugin-snapshot`: the snapshot export plugin.
+//!
+//! Migrated from `libraries/plugins/snapshot`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/snapshot/snapshot.hpp` | [`snapshot::SnapshotPlugin`] |
+//! | `snapshot.cpp` | [`snapshot`] |
+//!
+//! The plugin writes every object of the database to a JSON-lines file, one
+//! object per line, at a chosen block number or block time. It is the export
+//! half of the C++ plugin; the C++ has no import.
+//!
+//! ## Deliberate differences
+//!
+//! - The C++ subscribes to the `applied_block` signal. `chain-core` records
+//!   notifications instead, so the handler is
+//!   [`SnapshotPlugin::check_snapshot`], driven by the embedder (or
+//!   [`SnapshotPlugin::drain_notifications`]).
+//! - `fc::ofstream` failures are silent in the C++; the port keeps the
+//!   "log and stop" behavior for a file that cannot be opened, and reports
+//!   write failures as [`snapshot::SnapshotError`] instead of dropping them.
+#![targets("x86_64-linux")]
+
+pub mod snapshot;

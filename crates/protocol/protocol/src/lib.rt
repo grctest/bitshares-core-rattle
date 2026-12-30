@@ -1,0 +1,15 @@
+#![dialect(Rust)]
+//! `protocol`: the BitShares protocol library.
+//!
+//! The C++ `graphene_protocol` is one library, so the Rattle port is one crate.
+//! The former protocol-* crates are modules here, in dependency order:
+//! types, asset, auth, ops, custom_auths, chain_params, core.
+#![targets("x86_64-linux")]
+
+pub mod types;
+pub mod asset;
+pub mod auth;
+pub mod ops;
+pub mod custom_auths;
+pub mod chain_params;
+pub mod core;

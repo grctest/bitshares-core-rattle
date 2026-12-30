@@ -1,0 +1,45 @@
+-- Hand-written answers for `platform_thread`'s raw-pointer `MutexGuard`
+-- derefs. The two `borrow-get` HandClaims need a generic `UnsafeCell<T>`
+-- place-validity derivation for the content pointer; `grind_qf` reaches its
+-- step limit on them.
+
+from RattleGenerated.Prelude use ThisTarget
+from RattleAssertions.Assertion {𝓁} use Resources
+from RattleOwnership.Setting {𝓁} use Setting
+from RattleOwnership.Builtin {𝓁} use HasBuiltins
+from RattleTyping.Entry {𝓁} use Entry
+from Rattle.std.contracts use string-String-read-Hidden, collections-vec_deque-VecDeque-read-Hidden
+from Rattle.platform_thread.crate.needs use
+    coop-impl-std-ops-Deref-for-MutexGuard-T-deref-subject,
+    coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-subject,
+    coop-impl-std-ops-Deref-for-MutexGuard-T-deref-borrow-get-goal,
+    coop-impl-std-ops-Deref-for-MutexGuard-T-deref-get*-goal,
+    coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-borrow-get-goal,
+    coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-get*-goal
+mod InvariantsAnswers {𝓁} ⦃this_target : ThisTarget⦄ ⦃R : Resources⦄ ⦃S : Setting⦄ ⦃B : HasBuiltins⦄
+  ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄
+  ⦃the-collections-vec_deque-VecDeque-read : collections-vec_deque-VecDeque-read-Hidden {𝓁}⦄ where
+
+pub coop-impl-std-ops-Deref-for-MutexGuard-T-deref-borrow-get :
+    (e : Entry coop-impl-std-ops-Deref-for-MutexGuard-T-deref-subject) →
+    coop-impl-std-ops-Deref-for-MutexGuard-T-deref-borrow-get-goal e
+coop-impl-std-ops-Deref-for-MutexGuard-T-deref-borrow-get e known =
+    grind_qf steps 12800000
+
+pub coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-borrow-get :
+    (e : Entry coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-subject) →
+    coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-borrow-get-goal e
+coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-borrow-get e known =
+    grind_qf steps 12800000
+
+pub coop-impl-std-ops-Deref-for-MutexGuard-T-deref-get* :
+    (e : Entry coop-impl-std-ops-Deref-for-MutexGuard-T-deref-subject) →
+    coop-impl-std-ops-Deref-for-MutexGuard-T-deref-get*-goal e
+coop-impl-std-ops-Deref-for-MutexGuard-T-deref-get* e known =
+    grind_qf steps 12800000
+
+pub coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-get* :
+    (e : Entry coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-subject) →
+    coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-get*-goal e
+coop-impl-std-ops-DerefMut-for-MutexGuard-T-deref_mut-get* e known =
+    grind_qf steps 12800000

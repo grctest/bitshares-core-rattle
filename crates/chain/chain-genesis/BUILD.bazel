@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "chain_genesis",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-compress:platform_compress",
+        "//crates/protocol/protocol:protocol",
+        "//crates/chain/chain-types:chain_types",
+        # db_genesis applies the state to the database.
+        "//crates/chain/chain-core:chain_core",
+    ],
+)

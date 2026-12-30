@@ -1,0 +1,18 @@
+#![dialect(Rust)]
+//! `chain-genesis`: the genesis state and the embedded-genesis mechanism.
+//!
+//! Migrated from `libraries/chain/genesis_state.{hpp,cpp}`,
+//! `libraries/chain/db_genesis.cpp` and `libraries/egenesis/*`:
+//!
+//! | Module | C++ source |
+//! |---|---|
+//! | [`genesis_state`] | `genesis_state.hpp`, `genesis_state.cpp` |
+//! | [`db_genesis`] | `db_genesis.cpp` (`database::init_genesis`) |
+//! | [`egenesis`] | `egenesis.hpp`, `egenesis_none.cpp`, `egenesis_brief.cpp`, `egenesis_full.cpp` |
+//! | [`egenesis_data`] | the generated JSON array of `egenesis_full.cpp` |
+#![targets("x86_64-linux")]
+
+pub mod db_genesis;
+pub mod egenesis;
+pub mod egenesis_data;
+pub mod genesis_state;

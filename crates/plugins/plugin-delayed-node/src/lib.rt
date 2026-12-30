@@ -1,0 +1,34 @@
+#![dialect(Rust)]
+//! `plugin-delayed-node`: a node that follows a trusted validating node.
+//!
+//! Migrated from `libraries/plugins/delayed_node`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/delayed_node/delayed_node_plugin.hpp` | [`delayed_node_plugin::DelayedNodePlugin`] |
+//! | `delayed_node_plugin.cpp` | [`delayed_node_plugin`] |
+//! | `fc::http::websocket_client`, `fc::rpc::websocket_api_connection`, `fc::api<database_api>` | [`rpc_client`] |
+//!
+//! The plugin connects to the RPC endpoint of a trusted node, watches its
+//! last irreversible block, and pushes the missing blocks into the local
+//! database.
+//!
+//! ## Deliberate differences
+//!
+//! - The C++ mainloop runs on an fc fiber and sleeps 296645 microseconds
+//!   between passes. The embedder drives [`delayed_node_plugin::DelayedNodePlugin::mainloop_once`]
+//!   through `on_tick`, which enforces the same interval. The websocket client
+//!   is synchronous, so callback messages are dispatched while a call waits
+//!   for its response.
+//! - `fc::rpc::websocket_api_connection` and `fc::api<database_api>` become
+//!   [`rpc_client::RemoteDatabaseApi`]; the websocket implementation is
+//!   [`rpc_client::WebsocketDatabaseApi`].
+//! - `fc::exception` becomes
+//!   [`delayed_node_plugin::DelayedNodeError`].
+//! - The C++ `client_connection_closed` signal is a flag, and a failed
+//!   connection schedules a retry by recording its time instead of running
+//!   `fc::schedule`.
+#![targets("x86_64-linux")]
+
+pub mod rpc_client;
+pub mod delayed_node_plugin;

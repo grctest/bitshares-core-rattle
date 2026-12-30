@@ -1,0 +1,9 @@
+# The BitShares Core migration workspace.
+module(name = "bitshares_core_rattle", version = "0.0.0")
+
+# The Rattle toolchain is checked out beside this workspace; no fetch.
+bazel_dep(name = "rattle")
+local_path_override(
+    module_name = "rattle",
+    path = "../_rattle/rattle",
+)

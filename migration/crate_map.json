@@ -1,0 +1,807 @@
+{
+  "schema_version": 1,
+  "description": "Target Rattle crate graph for the BitShares Core migration. Rules are matched in order against each C++ source path with fnmatch; the first match wins. Crates with no matching C++ sources are new platform/parity crates that the migration has to create.",
+  "crates": [
+    {
+      "name": "platform-abi",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [],
+      "summary": "The narrow C ABI used between the Rattle static library and the remaining C++ node: POD structs, borrowed slices, error codes. No C++ exceptions cross it."
+    },
+    {
+      "name": "platform-os",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/src/interprocess/*",
+        "libraries/fc/include/fc/interprocess/*",
+        "libraries/fc/src/filesystem*",
+        "libraries/fc/include/fc/filesystem*"
+      ],
+      "summary": "File mapping (mmap), signals, time, directories and process primitives that Rattle's os::linux does not expose yet."
+    },
+    {
+      "name": "fc-crypto",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L3",
+      "sources": [
+        "libraries/fc/src/crypto/base58*",
+        "libraries/fc/src/crypto/base64*",
+        "libraries/fc/src/crypto/hex*",
+        "libraries/fc/src/crypto/digest*",
+        "libraries/fc/src/crypto/hash160*",
+        "libraries/fc/include/fc/crypto/base58*",
+        "libraries/fc/include/fc/crypto/base64*",
+        "libraries/fc/include/fc/crypto/hex*",
+        "libraries/fc/include/fc/crypto/digest*",
+        "libraries/fc/include/fc/crypto/hash160*"
+      ],
+      "summary": "Safe encodings and digest wrappers above platform-crypto: base58check, base64, hex and the digest type."
+    },
+    {
+      "name": "platform-crypto",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L3",
+      "sources": [
+        "libraries/fc/src/crypto/*",
+        "libraries/fc/include/fc/crypto/*"
+      ],
+      "summary": "Native hashes, MAC, PBKDF2, BigInt, secp256k1 ECDSA/ECDH/sign/verify, Pedersen commitments and range proofs in pure Rattle, checked against OpenSSL/zkp oracle vectors; no crypto FFI remains (TL-0001 removed)."
+    },
+    {
+      "name": "platform-net",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/src/network/*",
+        "libraries/fc/include/fc/network/*",
+        "libraries/fc/include/fc/api.hpp",
+        "libraries/fc/include/fc/asio.hpp",
+        "libraries/fc/include/fc/rpc/*",
+        "libraries/fc/src/asio.cpp",
+        "libraries/fc/src/rpc/*"
+      ],
+      "summary": "TCP/UDP sockets, HTTP, WebSocket (plain and TLS), TLS via OpenSSL extern C (TL-0008), RPC types and the asio thread-count contract."
+    },
+    {
+      "name": "platform-thread",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/src/thread/*",
+        "libraries/fc/include/fc/thread/*",
+        "libraries/fc/include/fc/signals.hpp"
+      ],
+      "summary": "Threads, mutexes, futures, promises, signals and parallel helpers, mapped onto Rattle std threads/async."
+    },
+    {
+      "name": "fc-base",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/src/exception*",
+        "libraries/fc/src/log/*",
+        "libraries/fc/src/reflect/*",
+        "libraries/fc/src/container/*",
+        "libraries/fc/src/variant*",
+        "libraries/fc/src/optional*",
+        "libraries/fc/src/string*",
+        "libraries/fc/src/time*",
+        "libraries/fc/include/fc/exception*",
+        "libraries/fc/include/fc/log/*",
+        "libraries/fc/include/fc/reflect/*",
+        "libraries/fc/include/fc/container/*",
+        "libraries/fc/include/fc/variant*",
+        "libraries/fc/include/fc/optional*",
+        "libraries/fc/include/fc/string*",
+        "libraries/fc/include/fc/time*",
+        "libraries/fc/include/fc/bloom_filter.hpp",
+        "libraries/fc/include/fc/config.hpp",
+        "libraries/fc/include/fc/fwd.hpp",
+        "libraries/fc/include/fc/fwd_impl.hpp",
+        "libraries/fc/include/fc/git_revision.hpp",
+        "libraries/fc/include/fc/platform_independence.hpp",
+        "libraries/fc/include/fc/popcount.hpp",
+        "libraries/fc/include/fc/safe.hpp",
+        "libraries/fc/include/fc/stacktrace.hpp",
+        "libraries/fc/include/fc/static_variant.hpp",
+        "libraries/fc/include/fc/uint128.hpp",
+        "libraries/fc/include/fc/utf8.hpp",
+        "libraries/fc/src/popcount.cpp",
+        "libraries/fc/src/stacktrace.cpp",
+        "libraries/fc/src/static_variant.cpp",
+        "libraries/fc/src/utf8.cpp",
+        "libraries/fc/src/utf8/*"
+      ],
+      "summary": "Exception hierarchy, logging, variant/variant_object, static_variant, reflection traits, flat containers, optional and string helpers."
+    },
+    {
+      "name": "fc-io",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/src/io/*",
+        "libraries/fc/include/fc/io/*"
+      ],
+      "summary": "Binary serialization (raw), JSON reader/writer, datastream, enum_type, varint, fstream and stdio helpers. Manual derives replace the C++ reflection macros because Rattle has no procedural macros."
+    },
+    {
+      "name": "util-strings",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/utilities/string_escape.cpp",
+        "libraries/utilities/include/graphene/utilities/string_escape.hpp",
+        "libraries/utilities/words.cpp",
+        "libraries/utilities/include/graphene/utilities/words.hpp"
+      ],
+      "summary": "String escaping and the mnemonic word list. words.cpp is 49k lines of generated data; word_access.rt is verified identical word-for-word by tools/check_words.py (TL-0006 removed)."
+    },
+    {
+      "name": "util-misc",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/utilities/tempdir.cpp",
+        "libraries/utilities/include/graphene/utilities/tempdir.hpp",
+        "libraries/utilities/include/graphene/utilities/padding_ostream.hpp",
+        "libraries/utilities/include/graphene/utilities/boost_program_options.hpp",
+        "libraries/utilities/include/graphene/utilities/git_revision.hpp",
+        "libraries/utilities/key_conversion.cpp",
+        "libraries/utilities/include/graphene/utilities/key_conversion.hpp"
+      ],
+      "summary": "Temporary directories, padding streams, program-option glue, the git revision constant and WIF key conversion."
+    },
+    {
+      "name": "util-elasticsearch-client",
+      "layer": "platform",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/utilities/elasticsearch.cpp",
+        "libraries/utilities/include/graphene/utilities/elasticsearch.hpp"
+      ],
+      "summary": "The Elasticsearch HTTP client used by the ES plugins."
+    },
+    {
+      "name": "db-core",
+      "layer": "db",
+      "phase": "P2",
+      "dialect": "plain",
+      "verification": "L3",
+      "sources": [
+        "libraries/db/*"
+      ],
+      "summary": "The object database, generic indices, undo database and object identity. Replaces boost::multi_index with Rattle collections."
+    },
+    {
+      "name": "chain-types",
+      "layer": "chain",
+      "phase": "P3",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/chain/include/graphene/chain/config.hpp",
+        "libraries/chain/include/graphene/chain/exceptions.hpp",
+        "libraries/chain/include/graphene/chain/immutable_chain_parameters.hpp",
+        "libraries/chain/include/graphene/chain/fba_accumulator_id.hpp",
+        "libraries/chain/get_config.cpp",
+        "libraries/chain/include/graphene/chain/get_config.hpp",
+        "libraries/chain/exceptions.cpp",
+        "libraries/chain/small_objects.cpp",
+        "libraries/chain/include/graphene/chain/small_objects.hpp",
+        "libraries/chain/include/graphene/chain/types.hpp",
+        "libraries/chain/include/graphene/chain/internal_exceptions.hpp"
+      ],
+      "summary": "Chain configuration, exceptions and shared small types."
+    },
+    {
+      "name": "chain-core",
+      "layer": "chain",
+      "phase": "P3",
+      "dialect": "plain",
+      "verification": "L3",
+      "sources": [
+        "libraries/chain/*_object.cpp",
+        "libraries/chain/include/graphene/chain/*_object.hpp",
+        "libraries/chain/include/graphene/chain/object*.hpp",
+        "libraries/chain/special_authority_evaluation.cpp",
+        "libraries/chain/include/graphene/chain/special_authority_evaluation.hpp",
+        "libraries/chain/fba_object.cpp",
+        "libraries/chain/include/graphene/chain/fba_object.hpp",
+        "libraries/chain/include/graphene/chain/vote_count.hpp",
+        "libraries/chain/database.cpp",
+        "libraries/chain/db_*.cpp",
+        "libraries/chain/block_database.cpp",
+        "libraries/chain/fork_database.cpp",
+        "libraries/chain/include/graphene/chain/database.hpp",
+        "libraries/chain/include/graphene/chain/block_database.hpp",
+        "libraries/chain/include/graphene/chain/fork_database.hpp",
+        "libraries/chain/include/graphene/chain/db_with.hpp",
+        "libraries/chain/include/graphene/chain/hardfork_visitor.hpp",
+        "libraries/chain/*_evaluator.cpp",
+        "libraries/chain/evaluator.cpp",
+        "libraries/chain/include/graphene/chain/evaluator.hpp",
+        "libraries/chain/impacted.cpp",
+        "libraries/chain/include/graphene/chain/impacted.hpp",
+        "libraries/chain/include/graphene/chain/*_evaluator.hpp",
+        "libraries/chain/include/graphene/chain/transaction_evaluation_state.hpp",
+        "libraries/chain/market_evaluator.cpp",
+        "libraries/chain/market_object.cpp",
+        "libraries/chain/buyback.cpp",
+        "libraries/chain/is_authorized_asset.cpp",
+        "libraries/chain/include/graphene/chain/market_evaluator.hpp",
+        "libraries/chain/include/graphene/chain/market_object.hpp",
+        "libraries/chain/include/graphene/chain/buyback.hpp",
+        "libraries/chain/include/graphene/chain/is_authorized_asset.hpp"
+      ],
+      "summary": "The chain state machine: objects, database, evaluators and the market engine. Kept as one crate because they are mutually recursive (database registers evaluators, evaluators call back into the database), mirroring the single C++ graphene_chain library."
+    },
+    {
+      "name": "chain-genesis",
+      "layer": "chain",
+      "phase": "P3",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/chain/genesis_state.cpp",
+        "libraries/chain/include/graphene/chain/genesis_state.hpp",
+        "libraries/egenesis/*"
+      ],
+      "summary": "Genesis state, its JSON form, db_genesis::init_genesis and the full-egenesis identifiers. The 37.7 MB mainnet genesis JSON is loaded at runtime from libraries/egenesis/genesis.json (or BITSHARES_EGENESIS_JSON) while the generated chunk constants remain a placeholder."
+    },
+    {
+      "name": "net-core",
+      "layer": "net",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/net/core_messages.cpp",
+        "libraries/net/message.cpp",
+        "libraries/net/exceptions.cpp",
+        "libraries/net/include/graphene/net/core_messages.hpp",
+        "libraries/net/include/graphene/net/message.hpp",
+        "libraries/net/include/graphene/net/exceptions.hpp",
+        "libraries/net/include/graphene/net/config.hpp"
+      ],
+      "summary": "Wire messages, framing and peer protocol constants."
+    },
+    {
+      "name": "net-peer",
+      "layer": "net",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/net/peer_connection.cpp",
+        "libraries/net/peer_database.cpp",
+        "libraries/net/message_oriented_connection.cpp",
+        "libraries/net/stcp_socket.cpp",
+        "libraries/net/include/graphene/net/peer_connection.hpp",
+        "libraries/net/include/graphene/net/peer_database.hpp",
+        "libraries/net/include/graphene/net/message_oriented_connection.hpp",
+        "libraries/net/include/graphene/net/stcp_socket.hpp"
+      ],
+      "summary": "Peer connections, handshake, encryption of the transport and the peer database."
+    },
+    {
+      "name": "net-node",
+      "layer": "net",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/net/node.cpp",
+        "libraries/net/node_impl.hxx",
+        "libraries/net/include/graphene/net/node.hpp"
+      ],
+      "summary": "The P2P node: peer management, block and transaction propagation, sync."
+    },
+    {
+      "name": "app-core",
+      "layer": "app",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/app/application.cpp",
+        "libraries/app/application_impl.hxx",
+        "libraries/app/plugin.cpp",
+        "libraries/app/include/graphene/app/application.hpp",
+        "libraries/app/include/graphene/app/plugin.hpp"
+      ],
+      "summary": "The application object, plugin lifecycle and startup, plus the APIs consolidated from app-api and app-database-api (api.rs, api_objects.rs, database_api.rs)."
+    },
+    {
+      "name": "app-api",
+      "layer": "app",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/app/api.cpp",
+        "libraries/app/api_objects.cpp",
+        "libraries/app/include/graphene/app/api.hpp",
+        "libraries/app/include/graphene/app/api_objects.hpp",
+        "libraries/app/include/graphene/app/api_access.hpp"
+      ],
+      "summary": "Consolidated into app-core: api.rs and api_objects.rs hold the API registration, API objects and access control for libraries/app/api.cpp and api_objects.cpp."
+    },
+    {
+      "name": "app-database-api",
+      "layer": "app",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/app/database_api.cpp",
+        "libraries/app/database_api_helper.hxx",
+        "libraries/app/database_api_impl.hxx",
+        "libraries/app/include/graphene/app/database_api.hpp",
+        "libraries/app/config_util.cpp",
+        "libraries/app/util.cpp",
+        "libraries/app/include/graphene/app/config_util.hpp",
+        "libraries/app/include/graphene/app/util.hpp"
+      ],
+      "summary": "Consolidated into app-core: database_api.rs and config_util.rs/util.rs hold the read-only database API and configuration utilities for libraries/app/database_api.cpp and app_config."
+    },
+    {
+      "name": "plugin-witness",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/witness/*"
+      ],
+      "summary": "Block production, transaction packaging and the witness API."
+    },
+    {
+      "name": "plugin-account-history",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/account_history/*"
+      ],
+      "summary": "Account history indices and API."
+    },
+    {
+      "name": "plugin-market-history",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/market_history/*"
+      ],
+      "summary": "Market history buckets and API."
+    },
+    {
+      "name": "plugin-elasticsearch",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/elasticsearch/*"
+      ],
+      "summary": "Elasticsearch indexing plugins."
+    },
+    {
+      "name": "plugin-es-objects",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/es_objects/*"
+      ],
+      "summary": "Stores blockchain objects in Elasticsearch."
+    },
+    {
+      "name": "plugin-grouped-orders",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/grouped_orders/*"
+      ],
+      "summary": "Grouped order book indices and API."
+    },
+    {
+      "name": "plugin-delayed-node",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/delayed_node/*"
+      ],
+      "summary": "Delayed node plugin."
+    },
+    {
+      "name": "plugin-debug-witness",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/debug_witness/*"
+      ],
+      "summary": "Debug witness plugin."
+    },
+    {
+      "name": "plugin-snapshot",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/snapshot/*"
+      ],
+      "summary": "Snapshot export/import plugin."
+    },
+    {
+      "name": "plugin-api-helper-indexes",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/api_helper_indexes/*"
+      ],
+      "summary": "Helper indices for the read APIs."
+    },
+    {
+      "name": "plugin-custom-operations",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/custom_operations/*"
+      ],
+      "summary": "Custom operation dispatch."
+    },
+    {
+      "name": "plugin-template",
+      "layer": "plugins",
+      "phase": "P4",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/plugins/template_plugin/*"
+      ],
+      "summary": "The plugin template kept as documentation."
+    },
+    {
+      "name": "wallet-api",
+      "layer": "wallet",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/wallet/*.cpp",
+        "libraries/wallet/*.hpp",
+        "libraries/wallet/include/graphene/wallet/*.hpp"
+      ],
+      "summary": "The wallet API: keys, transactions, signing, broadcasting and the wallet file."
+    },
+    {
+      "name": "wallet-cli",
+      "layer": "wallet",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/cli_wallet/*"
+      ],
+      "summary": "The cli_wallet executable and its interactive shell."
+    },
+    {
+      "name": "node-witness",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/witness_node/*"
+      ],
+      "summary": "The witness_node executable."
+    },
+    {
+      "name": "tool-genesis",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/genesis_util/*"
+      ],
+      "summary": "Genesis generation utility."
+    },
+    {
+      "name": "tool-js-operation-serializer",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/js_operation_serializer/*"
+      ],
+      "summary": "Operation serializer used by the web wallet."
+    },
+    {
+      "name": "tool-size-checker",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/size_checker/*"
+      ],
+      "summary": "Static size checker."
+    },
+    {
+      "name": "tool-network-mapper",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/network_mapper/*"
+      ],
+      "summary": "Peer network mapper."
+    },
+    {
+      "name": "tool-build-helpers",
+      "layer": "programs",
+      "phase": "P5",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "programs/build_helpers/*"
+      ],
+      "summary": "Build-time code generators; may be retired once the Bazel build replaces CMake."
+    },
+    {
+      "name": "parity-vectors",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/common/*"
+      ],
+      "summary": "Golden-vector and differential harness shared by all parity tests."
+    },
+    {
+      "name": "chain-tests",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/tests/*"
+      ],
+      "summary": "The 585 BOOST_AUTO_TEST_CASE chain/db/protocol tests, ported in the same order as the code."
+    },
+    {
+      "name": "app-tests",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/app/*"
+      ],
+      "summary": "Application API tests."
+    },
+    {
+      "name": "cli-tests",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/cli/*"
+      ],
+      "summary": "Wallet CLI tests."
+    },
+    {
+      "name": "es-tests",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/elasticsearch/*"
+      ],
+      "summary": "Elasticsearch plugin tests."
+    },
+    {
+      "name": "performance-tests",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/performance/*"
+      ],
+      "summary": "Benchmarks and performance regression tests."
+    },
+    {
+      "name": "test-tools",
+      "layer": "tests",
+      "phase": "P6",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "tests/generate_empty_blocks/*",
+        "tests/intense/*"
+      ],
+      "summary": "Block generation and load-test helpers."
+    },
+    {
+      "name": "platform-compress",
+      "layer": "platform",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L1",
+      "sources": [
+        "libraries/fc/include/fc/compress/*",
+        "libraries/fc/src/compress/*"
+      ],
+      "summary": "zlib/miniz wrappers used by fc and by genesis/database blobs."
+    },
+    {
+      "name": "fc-tests",
+      "layer": "tests",
+      "phase": "P1",
+      "dialect": "plain",
+      "verification": "L2",
+      "sources": [
+        "libraries/fc/tests/*"
+      ],
+      "summary": "The fc unit tests, ported as the conformance suite for the platform crates."
+    },
+    {
+      "name": "external-vendored",
+      "layer": "platform",
+      "phase": "P0",
+      "dialect": "n/a",
+      "verification": "n/a",
+      "sources": [
+        "libraries/fc/vendor/*"
+      ],
+      "summary": "Vendored third-party sources (websocketpp, secp256k1-zkp, editline). Not migrated: linked as external dependencies or replaced by Rattle code."
+    },
+    {
+      "name": "protocol",
+      "layer": "protocol",
+      "phase": "P2",
+      "dialect": "plain",
+      "verification": "L3",
+      "sources": [
+        "libraries/protocol/include/graphene/protocol/object_id.hpp",
+        "libraries/protocol/include/graphene/protocol/types.hpp",
+        "libraries/protocol/types.cpp",
+        "libraries/protocol/include/graphene/protocol/address.hpp",
+        "libraries/protocol/address.cpp",
+        "libraries/protocol/include/graphene/protocol/pts_address.hpp",
+        "libraries/protocol/pts_address.cpp",
+        "libraries/protocol/include/graphene/protocol/config.hpp",
+        "libraries/protocol/block.cpp",
+        "libraries/protocol/transaction.cpp",
+        "libraries/protocol/base.cpp",
+        "libraries/protocol/proposal.cpp",
+        "libraries/protocol/include/graphene/protocol/block.hpp",
+        "libraries/protocol/include/graphene/protocol/transaction.hpp",
+        "libraries/protocol/include/graphene/protocol/base.hpp",
+        "libraries/protocol/include/graphene/protocol/proposal.hpp",
+        "libraries/protocol/include/graphene/protocol/ext.hpp",
+        "libraries/protocol/include/graphene/protocol/fba.hpp",
+        "libraries/protocol/include/graphene/protocol/memo.hpp",
+        "libraries/protocol/memo.cpp",
+        "libraries/protocol/operations.cpp",
+        "libraries/protocol/include/graphene/protocol/operations.hpp",
+        "libraries/protocol/include/graphene/protocol/exceptions.hpp",
+        "libraries/protocol/include/graphene/protocol/README.md",
+        "libraries/protocol/authority.cpp",
+        "libraries/protocol/account.cpp",
+        "libraries/protocol/custom_authority.cpp",
+        "libraries/protocol/include/graphene/protocol/authority.hpp",
+        "libraries/protocol/include/graphene/protocol/account.hpp",
+        "libraries/protocol/include/graphene/protocol/custom_authority.hpp",
+        "libraries/protocol/include/graphene/protocol/address.hpp",
+        "libraries/protocol/address.cpp",
+        "libraries/protocol/pts_address.cpp",
+        "libraries/protocol/include/graphene/protocol/pts_address.hpp",
+        "libraries/protocol/include/graphene/protocol/confidential.hpp",
+        "libraries/protocol/confidential.cpp",
+        "libraries/protocol/vote.cpp",
+        "libraries/protocol/include/graphene/protocol/vote.hpp",
+        "libraries/protocol/special_authority.cpp",
+        "libraries/protocol/include/graphene/protocol/special_authority.hpp",
+        "libraries/protocol/asset.cpp",
+        "libraries/protocol/asset_ops.cpp",
+        "libraries/protocol/market.cpp",
+        "libraries/protocol/fee_schedule.cpp",
+        "libraries/protocol/fee_schedule_calc.cpp",
+        "libraries/protocol/fee_schedule_serialization_pack.cpp",
+        "libraries/protocol/fee_schedule_serialization_variant.cpp",
+        "libraries/protocol/fee_schedule_set_fee.cpp",
+        "libraries/protocol/include/graphene/protocol/asset.hpp",
+        "libraries/protocol/include/graphene/protocol/asset_ops.hpp",
+        "libraries/protocol/include/graphene/protocol/market.hpp",
+        "libraries/protocol/include/graphene/protocol/fee_schedule.hpp",
+        "libraries/protocol/include/graphene/protocol/buyback.hpp",
+        "libraries/protocol/transfer.cpp",
+        "libraries/protocol/assert.cpp",
+        "libraries/protocol/balance.cpp",
+        "libraries/protocol/committee_member.cpp",
+        "libraries/protocol/worker.cpp",
+        "libraries/protocol/witness.cpp",
+        "libraries/protocol/htlc.cpp",
+        "libraries/protocol/ticket.cpp",
+        "libraries/protocol/credit_offer.cpp",
+        "libraries/protocol/liquidity_pool.cpp",
+        "libraries/protocol/samet_fund.cpp",
+        "libraries/protocol/withdraw_permission.cpp",
+        "libraries/protocol/custom.cpp",
+        "libraries/protocol/include/graphene/protocol/transfer.hpp",
+        "libraries/protocol/include/graphene/protocol/assert.hpp",
+        "libraries/protocol/include/graphene/protocol/balance.hpp",
+        "libraries/protocol/include/graphene/protocol/committee_member.hpp",
+        "libraries/protocol/include/graphene/protocol/worker.hpp",
+        "libraries/protocol/include/graphene/protocol/witness.hpp",
+        "libraries/protocol/include/graphene/protocol/htlc.hpp",
+        "libraries/protocol/include/graphene/protocol/ticket.hpp",
+        "libraries/protocol/include/graphene/protocol/credit_offer.hpp",
+        "libraries/protocol/include/graphene/protocol/liquidity_pool.hpp",
+        "libraries/protocol/include/graphene/protocol/samet_fund.hpp",
+        "libraries/protocol/include/graphene/protocol/withdraw_permission.hpp",
+        "libraries/protocol/include/graphene/protocol/custom.hpp",
+        "libraries/protocol/include/graphene/protocol/balance.hpp",
+        "libraries/protocol/include/graphene/protocol/committee_member.hpp",
+        "libraries/protocol/include/graphene/protocol/worker.hpp",
+        "libraries/protocol/include/graphene/protocol/witness.hpp",
+        "libraries/protocol/include/graphene/protocol/vesting.hpp",
+        "libraries/protocol/small_ops.cpp",
+        "libraries/protocol/custom_authorities/*",
+        "libraries/protocol/restriction.cpp",
+        "libraries/protocol/include/graphene/protocol/restriction.hpp",
+        "libraries/protocol/include/graphene/protocol/restriction_predicate.hpp",
+        "libraries/protocol/chain_parameters.cpp",
+        "libraries/protocol/include/graphene/protocol/chain_parameters.hpp"
+      ],
+      "summary": "The whole BitShares protocol library in one crate: foundational types, assets, authorities, operations, custom authorities, chain parameters, the operation union, transactions and blocks."
+    }
+  ]
+}

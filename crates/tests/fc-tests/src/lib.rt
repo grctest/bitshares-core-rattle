@@ -1,0 +1,39 @@
+#![dialect(Rust)]
+//! `fc-tests`: the `libraries/fc/tests` Boost.Test suites, ported.
+//!
+//! Each module is one area of the original suite and names, in a comment, the
+//! C++ file and `BOOST_AUTO_TEST_CASE`s it covers. Cases whose feature is not
+//! ported yet stay as documented placeholders (`#[ignore = ".."]` or a
+//! `// TODO(feature)` listing the original cases), never dropped silently.
+#![targets("x86_64-linux")]
+
+#[cfg(test)]
+pub mod time_tests;
+#[cfg(test)]
+pub mod compress_tests;
+#[cfg(test)]
+pub mod utf8_tests;
+#[cfg(test)]
+pub mod bloom_tests;
+#[cfg(test)]
+pub mod io_tests;
+#[cfg(test)]
+pub mod json_tests;
+#[cfg(test)]
+pub mod variant_tests;
+#[cfg(test)]
+pub mod serialization_tests;
+#[cfg(test)]
+pub mod crypto_tests;
+#[cfg(test)]
+pub mod reflection_tests;
+#[cfg(test)]
+pub mod safe_tests;
+#[cfg(test)]
+pub mod thread_tests;
+#[cfg(test)]
+pub mod network_tests;
+#[cfg(test)]
+pub mod rpc_tests;
+#[cfg(test)]
+pub mod misc_tests;

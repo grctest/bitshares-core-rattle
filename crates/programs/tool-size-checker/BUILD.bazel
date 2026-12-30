@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_binary")
+
+# Port of programs/size_checker: the static size checker executable.
+rattle_library(
+    name = "tool_size_checker",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/protocol/protocol:protocol",
+    ],
+)
+
+rattle_binary(
+    name = "size_checker",
+    root = "src/main.rt",
+    srcs = ["src/main.rt"],
+    deps = [":tool_size_checker", "@rattle//library/std"],
+)

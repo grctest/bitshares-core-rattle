@@ -1,0 +1,14 @@
+#![dialect(Rust)]
+//! `es-tests`: the `tests/elasticsearch` Boost.Test suite, ported.
+//!
+//! The C++ has one file, `tests/elasticsearch/main.cpp`, so the crate has one
+//! module, [`elasticsearch_tests`]. The live-server cases are
+//! `#[ignore = "requires a live Elasticsearch at GRAPHENE_TESTING_ES_URL"]`;
+//! a mock-HTTP `elasticsearch_history_api` test runs without Elasticsearch.
+//!
+//! Check with `python3 tools/rust_check.py es-tests` or
+//! `python3 tools/rattle_tests.py es-tests`.
+#![targets("x86_64-linux")]
+
+pub mod helpers;
+pub mod elasticsearch_tests;

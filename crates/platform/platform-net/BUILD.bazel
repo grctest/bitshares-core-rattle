@@ -1,0 +1,31 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+# Port of libraries/fc/src/network and libraries/fc/include/fc/network.
+# The crate name comes from this target name; proofs import Rattle.platform_net.*.
+rattle_library(
+    name = "platform_net",
+    # asio.rs keeps the io thread count in a static AtomicU16.
+    const_eval = True,
+    # The OpenSSL TLS binding of tls.rs.
+    cc_deps = [":openssl"],
+    deps = [
+        "@rattle//library/std",
+        # The io worker pool of asio.rs.
+        "//crates/platform/platform-thread:platform_thread",
+        # The JSON-RPC layer's variant and JSON types.
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        # base64 for the WebSocket handshake and frame tests.
+        "//crates/platform/fc-crypto:fc_crypto",
+        # SHA-1 for Sec-WebSocket-Accept.
+        "//crates/platform/platform-crypto:platform_crypto",
+    ],
+)
+
+# The TLS binding of tls.rs: Rattle links the OpenSSL symbols of its extern
+# blocks through cc_deps.
+cc_library(
+    name = "openssl",
+    linkopts = ["-lssl", "-lcrypto"],
+)

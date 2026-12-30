@@ -1,0 +1,24 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/utilities (tempdir, padding_ostream, git_revision,
+# key_conversion, boost_program_options).
+#
+# fc_crypto and platform_crypto are the intended providers of base58 and
+# SHA-256 for key_conversion. They are declared here so a Rattle build can wire
+# them in; src/wif_primitives.rs explains why the local rustc filter uses a
+# stand-in implementation in the meantime.
+rattle_library(
+    name = "util_misc",
+    testonly = True,
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-crypto:fc_crypto",
+        "//crates/platform/platform-crypto:platform_crypto",
+    ],
+)
+
+rattle_test(
+    name = "program_options_test",
+    srcs = ["src/program_options.rs"],
+    deps = [":util_misc"],
+)

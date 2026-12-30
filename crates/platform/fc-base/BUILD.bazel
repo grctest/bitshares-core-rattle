@@ -1,0 +1,10 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "fc_base",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/platform-compress:platform_compress",
+        "//crates/platform/platform-crypto:platform_crypto",
+    ],
+)

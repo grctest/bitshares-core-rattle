@@ -1,0 +1,31 @@
+#![dialect(Rust)]
+//! `plugin-debug-witness`: the debug API and the plugin that feeds it.
+//!
+//! Migrated from `libraries/plugins/debug_witness`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/debug_witness/debug_api.hpp` | [`debug_api::DebugApi`] |
+//! | `include/graphene/debug_witness/debug_witness.hpp` | [`debug_witness::DebugWitnessPlugin`] |
+//! | `debug_api.cpp` | [`debug_api`] |
+//! | `debug_witness.cpp` | [`debug_witness`] |
+//!
+//! The plugin can push blocks from a block database, generate blocks with a
+//! debug key, edit objects through `debug_update`, and stream every object
+//! change to a JSON-lines file.
+//!
+//! ## Deliberate differences
+//!
+//! - The `applied_block`, `changed_objects` and `removed_objects` signals are
+//!   recorded notifications in `chain-core`, so the handlers are
+//!   [`DebugWitnessPlugin::handle_notification`]/[`DebugWitnessPlugin::drain_notifications`].
+//! - `app-core`'s `LoginApi::debug()` owns the API slot in C++ but returns
+//!   `NotImplemented` in the port, because it cannot name this crate's type;
+//!   the embedder constructs [`DebugApi`] directly. See `debug_api`'s docs.
+//! - `fc::exception` becomes [`debug_witness::DebugWitnessError`].
+//! - The C++ `debug_api` keeps a `shared_ptr<debug_api_impl>`; here the API
+//!   holds the [`Application`] and calls the plugin through it.
+#![targets("x86_64-linux")]
+
+pub mod debug_api;
+pub mod debug_witness;

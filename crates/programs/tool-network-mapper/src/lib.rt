@@ -1,0 +1,43 @@
+#![dialect(Rust)]
+//! `tool-network-mapper`: the peer network mapper from
+//! `programs/network_mapper/network_mapper.cpp`.
+//!
+//! The C++ program walks the peer graph breadth first: it resolves the seed
+//! addresses, connects up to 200 probes at a time, and every address a peer
+//! reports is queued unless it was already tried. When the queue drains it
+//! writes `network_graph.dot` with the discovered nodes and edges.
+//!
+//! | module | C++ |
+//! |---|---|
+//! | [`endpoint`] | the `argv` endpoint parsing and `fc::resolve` |
+//! | [`queue`] | `nodes_to_visit`, `nodes_to_visit_set`, `nodes_already_visited` |
+//! | [`book`] | the three maps and the `network_graph.dot` writer |
+//! | [`probe`] | `peer_probe`: the message handlers and the connection state |
+//! | [`run`] | `main`: the seed loop, the concurrency cap and the driver |
+//! | [`error`] | the local error enum that replaces the uncaught fc exceptions |
+//!
+//! ## Threading and the network boundary
+//!
+//! The C++ probes run on fc fibers and complete through `fc::promise`. This
+//! port keeps probes as values with a polled state machine
+//! ([`probe::ProbeState`]) and a [`probe::Probe`] trait that the driver in
+//! [`run`] polls. The real [`probe::PeerProbe`] wraps
+//! [`net_peer::peer_connection::PeerConnection`].
+//!
+//! The encrypted transport performs the real secp256k1 ECDH handshake in
+//! `net-peer` (`StcpSocket::do_key_exchange`), so [`probe::PeerProbe::start`]
+//! connects through it; `start_with_shared_secret` remains for an out-of-band
+//! secret. The C++ timeout handler (`fc::schedule` after 180 seconds) needs a
+//! timer; here the driver decides when to give up on a probe.
+//!
+//! The C++ is a standalone executable; this crate root is `lib.rt` so the
+//! code and its tests stay checkable as a library, and `main.rt` wraps
+//! `run` as the executable entry point.
+#![targets("x86_64-linux")]
+
+pub mod book;
+pub mod endpoint;
+pub mod error;
+pub mod probe;
+pub mod queue;
+pub mod run;

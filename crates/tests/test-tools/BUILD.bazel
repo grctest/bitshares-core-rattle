@@ -1,0 +1,13 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The test tools of tests/generate_empty_blocks and tests/intense.
+rattle_library(
+    name = "test_tools",
+    deps = [
+        "@rattle//library/std",
+        "//crates/tests/parity-vectors:parity_vectors",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/protocol/protocol:protocol",
+        "//crates/platform/util-misc:util_misc",
+    ],
+)

@@ -1,0 +1,15 @@
+#![dialect(Rust)]
+//! `fc-crypto`: encodings and digest wrappers from `libraries/fc`.
+//!
+//! Migrated from `libraries/fc/src/crypto` and `libraries/fc/include/fc/crypto`.
+//! Modules land in the Rust dialect first and are tightened to plain Rattle
+//! with contracts as the verification tier requires.
+#![targets("x86_64-linux")]
+
+pub mod base58;
+pub mod base64;
+pub mod city;
+pub mod digest;
+pub mod ecc;
+pub mod extended_key;
+pub mod hex;

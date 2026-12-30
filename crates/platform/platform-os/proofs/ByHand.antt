@@ -1,0 +1,17 @@
+-- Answers to the generated errno-pointer goals of `Invariants.antt`.
+
+from RattleGenerated.Prelude use ThisTarget
+from Rattle.platform_os.crate.needs use
+    file_mapping-last_os_error-read-__errno_location-requires-goal,
+    signals-last_os_error-read-__errno_location-requires-goal
+mod ByHand {𝓁} ⦃this_target : ThisTarget⦄ where
+
+pub file_mapping-last_os_error-read-__errno_location-requires :
+    file_mapping-last_os_error-read-__errno_location-requires-goal {𝓁}
+file_mapping-last_os_error-read-__errno_location-requires known =
+    grind_qf
+
+pub signals-last_os_error-read-__errno_location-requires :
+    signals-last_os_error-read-__errno_location-requires-goal {𝓁}
+signals-last_os_error-read-__errno_location-requires known =
+    grind_qf

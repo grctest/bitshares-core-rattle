@@ -1,0 +1,6 @@
+# Build outputs
+.build/
+bazel-*
+
+# Local toolchain overrides
+user.bazelrc

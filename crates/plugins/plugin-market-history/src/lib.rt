@@ -1,0 +1,27 @@
+#![dialect(Rust)]
+//! `plugin-market-history`: the market, bucket and liquidity-pool history.
+//!
+//! Migrated from `libraries/plugins/market_history`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `market_history_plugin.hpp` (`bucket_key`, `bucket_object`, `history_key`, `order_history_object`, `market_ticker_object`, `market_ticker_meta_object`) | [`market_objects`] |
+//! | `market_history_plugin.hpp` (`liquidity_pool_history_object`, `lp_ticker_meta_object`, `liquidity_pool_ticker_object`) | [`lp_objects`] |
+//! | `market_history_plugin.hpp`/`.cpp` (`market_history_plugin`, `detail::market_history_plugin_impl`, `operation_process_fill_order`, `get_liquidity_pool_id_visitor`) | [`plugin`] |
+//! | `app/api.cpp` (`history_api`'s market-history and liquidity-pool-history methods) | [`api`] |
+//!
+//! It uses space 5: order history 5.0, buckets 5.1, market tickers 5.2, ticker
+//! meta 5.3, LP history 5.4, LP meta 5.5 and LP tickers 5.6.
+//!
+//! # Validation
+//!
+//! Check with `python3 tools/rust_check.py plugin-market-history` or
+//! `python3 tools/rattle_build.py plugin_market_history`.
+#![targets("x86_64-linux")]
+
+pub mod api;
+pub mod error;
+pub mod lp_objects;
+pub mod market_history_source;
+pub mod market_objects;
+pub mod plugin;

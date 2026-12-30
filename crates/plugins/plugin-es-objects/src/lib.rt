@@ -1,0 +1,13 @@
+#![dialect(Rust)]
+//! `plugin-es-objects`: stores blockchain objects in an Elasticsearch database.
+//!
+//! Migrated from `libraries/plugins/es_objects`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/es_objects/es_objects.hpp`, `es_objects.cpp` | [`es_objects_plugin`] |
+//! | the `plugin_options::object_options` and `plugin_options` structs | [`plugin_options`] |
+#![targets("x86_64-linux")]
+
+pub mod plugin_options;
+pub mod es_objects_plugin;

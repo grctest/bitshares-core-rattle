@@ -1,0 +1,21 @@
+-- By-hand statements for `platform_os`'s raw-pointer errno reads.
+
+from RattleGenerated.Prelude use ThisTarget, ⊤
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattle.platform_os.crate.given use
+    file_mapping-last_os_error-read-__errno_location-given,
+    signals-last_os_error-read-__errno_location-given
+
+abbrev pub file_mapping-last_os_error-read-__errno_location :
+    file_mapping-last_os_error-read-__errno_location-given {𝓁, _}
+file_mapping-last_os_error-read-__errno_location = record {
+  requires = λ inputs. ⊤;
+  ensures = λ inputs value. ⊤;
+}
+
+abbrev pub signals-last_os_error-read-__errno_location :
+    signals-last_os_error-read-__errno_location-given {𝓁, _}
+signals-last_os_error-read-__errno_location = record {
+  requires = λ inputs. ⊤;
+  ensures = λ inputs value. ⊤;
+}

@@ -1,0 +1,26 @@
+#![dialect(Rust)]
+//! The `cli_wallet` executable.
+
+#![targets("x86_64-linux")]
+
+use std::io::Write;
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let stdin = std::io::stdin();
+    let mut input = stdin.lock();
+    let stdout = std::io::stdout();
+    let mut output = stdout.lock();
+    match wallet_cli::cli::run_binary(&args, &mut input, &mut output) {
+        Ok(code) => {
+            let _ = output.flush();
+            if code != 0 {
+                std::process::exit(code);
+            }
+        }
+        Err(error) => {
+            let _ = writeln!(std::io::stderr(), "Error: {error}");
+            std::process::exit(1);
+        }
+    }
+}

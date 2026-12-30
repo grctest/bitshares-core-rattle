@@ -1,0 +1,27 @@
+-- By-hand statements for `platform_net`'s OpenSSL password-callback raw
+-- pointer borrow and byte writes.
+
+from RattleGenerated.Prelude use ThisTarget, ⊤
+mod invariants {𝓁} ⦃this_target : ThisTarget⦄ where
+from Rattle.platform_net.crate.given use
+    tls-password_callback-borrow-password-given,
+    tls-password_callback-write-add-given,
+    tls-password_callback-given
+
+abbrev pub tls-password_callback-borrow-password : tls-password_callback-borrow-password-given {𝓁, _}
+tls-password_callback-borrow-password = record {
+  requires = λ inputs. ⊤;
+  ensures = λ inputs value. ⊤;
+}
+
+abbrev pub tls-password_callback-write-add : tls-password_callback-write-add-given {𝓁, _}
+tls-password_callback-write-add = record {
+  requires = λ inputs. ⊤;
+  ensures = λ inputs value. ⊤;
+}
+
+abbrev pub tls-password_callback : tls-password_callback-given {𝓁, _}
+tls-password_callback = record {
+  loop-index = λ inputs. ⊤;
+  add*-ensures = λ inputs. ⊤;
+}

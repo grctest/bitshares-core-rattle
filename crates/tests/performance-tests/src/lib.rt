@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+//! `performance-tests`: the `tests/performance` suites, ported.
+//!
+//! One module per C++ file:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `genesis_allocation.cpp` | [`genesis_allocation`] |
+//! | `market_fee_sharing_tests.cpp` | [`market_fee_sharing_tests`] |
+//! | `performance_tests.cpp` | [`performance_tests`] |
+//!
+//! The suite is a benchmark collection: the five cases measure throughput or
+//! wall time and assert almost nothing. Only `operation_sanity_check` is
+//! cheap and deterministic enough to run as a unit test; the four benchmarks
+//! stay `#[ignore]`d, with their parameters and assertions documented.
+//!
+//! Check with `python3 tools/rust_check.py performance-tests` or
+//! `python3 tools/rattle_build.py performance_tests`.
+#![targets("x86_64-linux")]
+
+pub mod genesis_allocation;
+pub mod market_fee_sharing_tests;
+pub mod performance_tests;

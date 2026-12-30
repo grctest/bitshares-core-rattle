@@ -1,0 +1,11 @@
+#![dialect(Rust)]
+//! `util-elasticsearch-client`: the Elasticsearch HTTP client from
+//! `libraries/utilities`.
+//!
+//! Migrated from `libraries/utilities/elasticsearch.cpp` and
+//! `libraries/utilities/include/graphene/utilities/elasticsearch.hpp`.
+//! Modules land in the Rust dialect first and are tightened to plain Rattle
+//! with contracts as the verification tier requires.
+#![targets("x86_64-linux")]
+
+pub mod elasticsearch;

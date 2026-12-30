@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "net_peer",
+    deps = [
+        "//crates/platform/fc-crypto:fc_crypto",
+        "@rattle//library/std",
+        "//crates/net/net-core:net_core",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-crypto:platform_crypto",
+        "//crates/platform/platform-net:platform_net",
+    ],
+)

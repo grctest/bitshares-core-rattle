@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/plugins/grouped_orders: the grouped limit-order secondary
+# index, its plugin, and the orders API methods that read it.
+rattle_library(
+    name = "plugin_grouped_orders",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/protocol/protocol:protocol",
+        "//crates/db/db-core:db_core",
+        "//crates/chain/chain-types:chain_types",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/app/app-core:app_core",
+    ],
+)

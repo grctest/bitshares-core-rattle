@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+//! `plugin-elasticsearch`: stores account history in Elasticsearch and serves
+//! the history queries from it.
+//!
+//! Migrated from `libraries/plugins/elasticsearch`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/elasticsearch/elasticsearch_plugin.hpp` | [`history_structs`] (the reflected value structs) and [`elasticsearch_plugin`] (the plugin and its state) |
+//! | `elasticsearch_plugin.cpp` | [`plugin_options`], [`elasticsearch_plugin`] and [`history_api`] |
+#![targets("x86_64-linux")]
+
+pub mod plugin_options;
+pub mod history_structs;
+pub mod elasticsearch_plugin;
+pub mod history_api;

@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/plugins/custom_operations: the account storage object and
+# its indices, the account_storage_map custom operation, its evaluator, and the
+# plugin that applies them from applied blocks.
+rattle_library(
+    name = "plugin_custom_operations",
+    deps = [
+        "@rattle//library/std",
+        "//crates/app/app-core:app_core",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/chain/chain-types:chain_types",
+        "//crates/db/db-core:db_core",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/protocol/protocol:protocol",
+    ],
+)

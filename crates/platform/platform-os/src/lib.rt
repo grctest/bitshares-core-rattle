@@ -1,0 +1,29 @@
+#![dialect(Rust)]
+//! `platform-os`: the operating-system layer of `libraries/fc`.
+//!
+//! Migrated from `libraries/fc/src/filesystem.cpp`,
+//! `libraries/fc/include/fc/filesystem.hpp`,
+//! `libraries/fc/src/interprocess/file_mapping.cpp`,
+//! `libraries/fc/include/fc/interprocess/file_mapping.hpp`,
+//! `libraries/fc/src/interprocess/signals.cpp` and
+//! `libraries/fc/include/fc/interprocess/signals.hpp`:
+//!
+//! | module | C++ sources |
+//! |---|---|
+//! | [`filesystem`] | `filesystem.cpp`, `filesystem.hpp` |
+//! | [`file_mapping`] | `interprocess/file_mapping.cpp`, `interprocess/file_mapping.hpp` |
+//! | [`signals`] | `interprocess/signals.cpp`, `interprocess/signals.hpp` |
+//!
+//! The C++ wraps Boost.Filesystem, Boost.Interprocess and Boost.Asio. Rust's
+//! `std::fs`, `std::path` and `std::io` cover most of the first;
+//! `file_mapping` binds Linux `mmap` through `extern "C"`; and `signals`
+//! maps Asio's signal handling onto a Linux `signalfd`. Each module's docs
+//! list what did not map and why.
+//!
+//! The C++ tree remains the specification until the parity harness says
+//! otherwise.
+#![targets("x86_64-linux")]
+
+pub mod file_mapping;
+pub mod filesystem;
+pub mod signals;

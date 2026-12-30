@@ -1,0 +1,16 @@
+#![dialect(Rust)]
+//! `cli-tests`: the `tests/cli` Boost.Test suite, ported.
+//!
+//! The C++ has one file, `tests/cli/main.cpp`, so the crate has one module,
+//! [`cli`]. The C++ `cli_fixture` starts a witness node and connects the
+//! wallet to it over websocket RPC; the port uses
+//! [`wallet_api::fixture::FixtureNode`], the in-memory chain of the wallet
+//! tests, seeded with the genesis accounts the CLI suite expects.
+//!
+//! The in-memory fixture applies operations, advances blocks and records
+//! history, so the C++ cases run without a live node. Check with
+//! `python3 tools/rust_check.py cli-tests` or
+//! `python3 tools/rattle_tests.py cli-tests`.
+#![targets("x86_64-linux")]
+
+pub mod cli;

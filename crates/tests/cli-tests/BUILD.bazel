@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The CLI wallet test suite of tests/cli/main.cpp.
+# Twenty cases run against wallet-api's in-memory FixtureNode; the rest need the
+# full witness node, websocket RPC and a live chain, so they are documented
+# placeholders.
+rattle_library(
+    name = "cli_tests",
+    deps = [
+        "@rattle//library/std",
+        "//crates/wallet/wallet-api:wallet_api",
+        "//crates/protocol/protocol:protocol",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/fc-crypto:fc_crypto",
+        "//crates/platform/platform-crypto:platform_crypto",
+    ],
+)

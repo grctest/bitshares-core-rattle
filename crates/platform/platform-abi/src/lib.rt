@@ -1,0 +1,8 @@
+#![dialect(Rust)]
+//! `platform-abi`: the C ABI between Rattle and the remaining C++ node.
+//!
+//! See `docs/ABI.md`. Every shim that uses these types is recorded in
+//! `docs/TRUST_LEDGER.md`.
+#![targets("x86_64-linux")]
+
+pub mod abi;

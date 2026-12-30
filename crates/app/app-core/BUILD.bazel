@@ -1,0 +1,24 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/app: the application object, the plugin lifecycle, the
+# configuration utilities and the API surface (api.cpp, api_objects.cpp,
+# database_api.cpp and their headers).
+rattle_library(
+    name = "app_core",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/platform-thread:platform_thread",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/platform/platform-crypto:platform_crypto",
+        "//crates/platform/fc-crypto:fc_crypto",
+        "//crates/platform/platform-net:platform_net",
+        "//crates/net/net-node:net_node",
+        "//crates/net/net-core:net_core",
+        "//crates/protocol/protocol:protocol",
+        "//crates/chain/chain-types:chain_types",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/chain/chain-genesis:chain_genesis",
+    ],
+)

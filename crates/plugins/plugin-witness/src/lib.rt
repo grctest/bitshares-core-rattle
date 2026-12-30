@@ -1,0 +1,34 @@
+#![dialect(Rust)]
+//! `plugin-witness`: block production and transaction packaging.
+//!
+//! Migrated from `libraries/plugins/witness`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/witness/witness.hpp` | [`witness::WitnessPlugin`], [`witness::BlockProductionCondition`] |
+//! | `witness.cpp` | [`witness`] |
+//!
+//! The plugin watches the slots of the witnesses this node controls, signs a
+//! block with their private key when its slot comes up, broadcasts it, and
+//! keeps a cache from witness id to signing key, refreshed whenever a block is
+//! applied.
+//!
+//! ## Deliberate differences
+//!
+//! - `fc::schedule`/`fc::async` run the production loop on fc's cooperative
+//!   scheduler; this port has no fiber scheduler, so the loop is one
+//!   synchronous iteration ([`WitnessPlugin::block_production_loop`]) and
+//!   [`WitnessPlugin::schedule_production_loop`] only records the next wakeup
+//!   time. A driver (a thread or the program) calls the iteration at that
+//!   time. [`WitnessPlugin::next_second_wakeup`] is the C++ arithmetic,
+//!   exposed for testing.
+//! - The `applied_block` signal becomes
+//!   [`WitnessPlugin::handle_notification`]/[`WitnessPlugin::drain_notifications`],
+//!   since `chain-core` records notifications instead of exposing signals.
+//! - `fc::exception` becomes [`WitnessError`], with one variant per C++
+//!   failure family (option, JSON, variant, chain, key format).
+//! - The C++ stores a reference to the `variables_map`; the port stores a
+//!   clone in [`WitnessPlugin::options`].
+#![targets("x86_64-linux")]
+
+pub mod witness;

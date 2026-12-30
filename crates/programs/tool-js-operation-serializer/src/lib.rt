@@ -1,0 +1,33 @@
+#![dialect(Rust)]
+//! `tool-js-operation-serializer`: the JS serializer generator from
+//! `programs/js_operation_serializer/main.cpp`.
+//!
+//! The C++ walks `fc`'s compile-time reflection metadata and prints a
+//! JavaScript file: first `ChainTypes.operations=`, then one
+//! `export const NAME = new Serializer(..)` block per reflected type and one
+//! `var NAME = static_variant([..])` per static variant, in registration
+//! order.
+//!
+//! | module | C++ |
+//! |---|---|
+//! | [`js_name`] | `remove_tail_if`, `remove_namespace_if`, `remove_namespace`, `js_name` |
+//! | [`registry`] | `st`, `serializers`, `register_serializer`, the `serializer` templates |
+//! | [`catalog`] | the `FC_REFLECT` metadata and the `main` initialization list |
+//! | [`run`] | `main`: the operation list and the generation order |
+//!
+//! Rattle has no reflection, so the metadata C++ gets from `FC_REFLECT` is an
+//! explicit [`catalog::Catalog`]. The operation list itself is derived from
+//! the ported 78-variant [`protocol::core::operations::Operation`] enum, and
+//! a test checks that the derived C++ names match the enum's variant names.
+//! The catalog is not yet complete: see [`catalog`] for what is registered
+//! and what is deferred.
+//!
+//! The C++ is a standalone executable; this crate root is `lib.rt` (as in
+//! `tool-genesis`) because the workspace's `rust_check.py` only checks
+//! library roots, and `run` is the ported `main`.
+#![targets("x86_64-linux")]
+
+pub mod catalog;
+pub mod js_name;
+pub mod registry;
+pub mod run;

@@ -1,0 +1,28 @@
+#![dialect(Rust)]
+//! `platform-thread`: threads, locks, promises, tasks and parallel helpers
+//! from `libraries/fc`.
+//!
+//! Migrated from `libraries/fc/src/thread` and `libraries/fc/include/fc/thread`:
+//! `thread.cpp`, `thread_d.hpp`, `context.hpp`, `mutex.cpp`, `future.cpp`,
+//! `task.cpp`, `parallel.cpp`, `spin_lock.cpp`, `spin_yield_lock.cpp`,
+//! `thread_specific.cpp`, `non_preemptable_scope_check.cpp`, and the matching
+//! headers.
+//!
+//! fc runs cooperative fibers, tasks and promises on one OS thread per
+//! `fc::thread`, and a fiber only runs when it yields. Rattle's standard
+//! library has no fiber scheduler, so this crate maps what has a direct
+//! equivalent onto `std::thread`, `std::sync::{Mutex, Condvar, Arc, RwLock}`,
+//! `std::sync::mpsc`, and `std::future`/`std::task`. Every module's docs list
+//! the APIs that were left behind, and why.
+//!
+//! The C++ tree remains the specification until the parity harness says
+//! otherwise.
+#![targets("x86_64-linux")]
+
+pub mod coop;
+pub mod future;
+pub mod mutex;
+pub mod parallel;
+pub mod spin_lock;
+pub mod task;
+pub mod thread;

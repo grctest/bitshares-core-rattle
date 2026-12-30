@@ -1,0 +1,21 @@
+#![dialect(Rust)]
+//! `js_operation_serializer` executable: main.
+#![targets("x86_64-linux")]
+
+use std::io::Write;
+
+fn main() {
+    let output = tool_js_operation_serializer::run::run();
+    if !output.stdout.is_empty() {
+        let mut out = std::io::stdout();
+        out.write_all(output.stdout.as_bytes()).expect("writing stdout");
+        out.flush().expect("flushing stdout");
+    }
+    if !output.stderr.is_empty() {
+        let mut err = std::io::stderr();
+        err.write_all(output.stderr.as_bytes()).expect("writing stderr");
+    }
+    if output.exit_code != 0 {
+        std::process::exit(output.exit_code);
+    }
+}

@@ -1,0 +1,14 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# The performance test suite of tests/performance: three C++ files.
+# Only the cheap `operation_sanity_check` case is ported and run; the
+# benchmarks are documented placeholders.
+rattle_library(
+    name = "performance_tests",
+    deps = [
+        "@rattle//library/std",
+        "//crates/tests/parity-vectors:parity_vectors",
+        "//crates/protocol/protocol:protocol",
+        "//crates/platform/platform-crypto:platform_crypto",
+    ],
+)

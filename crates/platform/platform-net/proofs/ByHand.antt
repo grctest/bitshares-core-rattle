@@ -1,0 +1,54 @@
+-- Answers to the generated goals of `Invariants.antt`.
+
+from RattleGenerated.Prelude use ThisTarget
+from Rattle.std.contracts use string-String-read-Hidden, ffi-c_string-CString-read-Hidden
+from RattleAssertions.Assertion {𝓁} use Resources
+from RattleOwnership.Setting {𝓁} use Setting
+from RattleOwnership.Builtin {𝓁} use HasBuiltins
+from RattleTyping.Entry {𝓁} use Entry
+from Rattle.platform_net.crate.needs use
+    tls-password_callback-borrow-password-requires-goal,
+    tls-password_callback-write-add-requires-goal,
+    tls-password_callback-loop-index-init-goal,
+    tls-password_callback-loop-index-preserved-goal,
+    tls-password_callback-subject,
+    tls-password_callback-borrow-password-goal,
+    tls-password_callback-write-add-goal,
+    tls-password_callback-add*-goal
+mod ByHand {𝓁} ⦃this_target : ThisTarget⦄ ⦃the-string-String-read : string-String-read-Hidden {𝓁}⦄ ⦃the-ffi-c_string-CString-read : ffi-c_string-CString-read-Hidden {𝓁}⦄ where
+
+pub tls-password_callback-borrow-password-requires :
+    tls-password_callback-borrow-password-requires-goal {𝓁}
+tls-password_callback-borrow-password-requires known =
+    grind_qf
+
+pub tls-password_callback-write-add-requires :
+    tls-password_callback-write-add-requires-goal {𝓁}
+tls-password_callback-write-add-requires known =
+    grind_qf
+
+pub tls-password_callback-loop-index-init :
+    tls-password_callback-loop-index-init-goal {𝓁}
+tls-password_callback-loop-index-init known =
+    grind_qf
+
+pub tls-password_callback-loop-index-preserved :
+    tls-password_callback-loop-index-preserved-goal {𝓁}
+tls-password_callback-loop-index-preserved known =
+    grind_qf
+
+mod _ ⦃R : Resources⦄ ⦃S : Setting⦄ ⦃B : HasBuiltins⦄ where
+  pub tls-password_callback-borrow-password :
+      (e : Entry tls-password_callback-subject) → tls-password_callback-borrow-password-goal e
+  tls-password_callback-borrow-password e known =
+      grind_qf
+
+  pub tls-password_callback-write-add :
+      (e : Entry tls-password_callback-subject) → tls-password_callback-write-add-goal e
+  tls-password_callback-write-add e known =
+      grind_qf
+
+  pub tls-password_callback-add* :
+      (e : Entry tls-password_callback-subject) → tls-password_callback-add*-goal e
+  tls-password_callback-add* e known =
+      grind_qf

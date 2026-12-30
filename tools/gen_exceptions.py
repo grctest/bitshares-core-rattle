@@ -1,0 +1,271 @@
+#!/usr/bin/env python3
+"""Generate the per-code exception table of chain-types from the C++ sources.
+
+  python3 tools/gen_exceptions.py
+
+Reads:
+  ../libraries/chain/include/graphene/chain/exceptions.hpp
+  ../libraries/protocol/include/graphene/protocol/exceptions.hpp
+  crates/protocol/protocol/src/core/operations.rs   (operation tags)
+
+Writes:
+  crates/chain/chain-types/src/exceptions.rs
+
+The C++ declares one exception class per numeric code with macros. The
+operation-derived codes are computed from the operation's tag, so the
+operation union's tags are read from the ported protocol crate. This is the
+explicit replacement for the C++ class hierarchy that Rattle cannot express:
+one value type carrying the code, the C++ class name and a message, plus the
+same constants the macros defined.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(HERE)
+CPP = os.path.dirname(REPO)
+
+CHAIN_EXCEPTIONS = os.path.join(CPP, "libraries/chain/include/graphene/chain/exceptions.hpp")
+PROTOCOL_EXCEPTIONS = os.path.join(CPP, "libraries/protocol/include/graphene/protocol/exceptions.hpp")
+OPERATIONS = os.path.join(REPO, "crates/protocol/protocol/src/core/operations.rs")
+OUTPUT = os.path.join(REPO, "crates/chain/chain-types/src/exceptions.rs")
+
+OP_TAGS_RE = re.compile(r"\(\s*([A-Za-z0-9_]+)\s*,\s*(\d+)\s*,\s*[A-Za-z0-9_]+\s*\)")
+
+
+def camel_to_snake(name: str) -> str:
+    """`LimitOrderCreate` -> `limit_order_create`, like the C++ op names."""
+    return re.sub(r"(?<!^)(?=[A-Z])", "_", name).lower()
+
+
+def operation_tags() -> dict[str, int]:
+    text = open(OPERATIONS, encoding="utf-8").read()
+    tags = {}
+    for variant, tag in OP_TAGS_RE.findall(text):
+        tags[camel_to_snake(variant)] = int(tag)
+    return tags
+
+
+def strip_comments(text: str) -> str:
+    # The macro definitions themselves also match the declaration patterns.
+    text = re.sub(r"#define[^\n]*(?:\\\n[^\n]*)*", "", text)
+    return re.sub(r"//[^\n]*", "", text)
+
+
+def parse_file(path: str, tags: dict[str, int]) -> list[tuple[str, str, int]]:
+    """Return (name, parent, code) for each exception declared in `path`."""
+    text = strip_comments(open(path, encoding="utf-8").read())
+    entries: list[tuple[str, str, int]] = []
+
+    # FC_DECLARE_EXCEPTION( name, code )
+    for name, code in re.findall(r"FC_DECLARE_EXCEPTION\(\s*(\w+)\s*,\s*(\d+)\s*\)", text):
+        entries.append((name, "fc::exception", int(code)))
+
+    # FC_DECLARE_DERIVED_EXCEPTION( name, parent, code )
+    for name, parent, code in re.findall(
+        r"FC_DECLARE_DERIVED_EXCEPTION\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\d+)\s*\)", text
+    ):
+        entries.append((name, parent, int(code)))
+
+    # GRAPHENE_DECLARE_OP_BASE_EXCEPTIONS( op )
+    for op in re.findall(r"GRAPHENE_DECLARE_OP_BASE_EXCEPTIONS\(\s*(\w+)\s*\)", text):
+        tag = tags[op]
+        entries.append((f"{op}_validate_exception", "operation_validate_exception", 3_040_000 + 100 * tag))
+        entries.append((f"{op}_evaluate_exception", "operation_evaluate_exception", 3_050_000 + 100 * tag))
+
+    # GRAPHENE_DECLARE_OP_VALIDATE_EXCEPTION( exc, op, seq )
+    for exc, op, seq in re.findall(
+        r"GRAPHENE_DECLARE_OP_VALIDATE_EXCEPTION\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\d+)\s*\)", text
+    ):
+        entries.append(
+            (f"{op}_{exc}", f"{op}_validate_exception", 3_040_000 + 100 * tags[op] + int(seq))
+        )
+
+    # GRAPHENE_DECLARE_OP_EVALUATE_EXCEPTION( exc, op, seq )
+    for exc, op, seq in re.findall(
+        r"GRAPHENE_DECLARE_OP_EVALUATE_EXCEPTION\(\s*(\w+)\s*,\s*(\w+)\s*,\s*(\d+)\s*\)", text
+    ):
+        entries.append(
+            (f"{op}_{exc}", f"{op}_evaluate_exception", 3_050_000 + 100 * tags[op] + int(seq))
+        )
+
+    return entries
+
+
+RUST_KEYWORDS = {
+    "as", "break", "const", "continue", "crate", "else", "enum", "extern", "false", "fn",
+    "for", "if", "impl", "in", "let", "loop", "match", "mod", "move", "mut", "pub", "ref",
+    "return", "self", "Self", "static", "struct", "super", "trait", "true", "type", "unsafe",
+    "use", "where", "while", "async", "await", "dyn", "abstract", "become", "box", "do",
+    "final", "macro", "override", "priv", "typeof", "unsized", "virtual", "yield", "try",
+}
+
+
+def constant_name(name: str) -> str:
+    upper = name.upper()
+    if upper.lower() in RUST_KEYWORDS:
+        return upper + "_EXCEPTION"
+    return upper
+
+
+def main() -> None:
+    tags = operation_tags()
+    entries = parse_file(PROTOCOL_EXCEPTIONS, tags) + parse_file(CHAIN_EXCEPTIONS, tags)
+
+    # A name may be declared once; keep the first, and note collisions.
+    seen: dict[str, int] = {}
+    unique: list[tuple[str, str, int]] = []
+    for entry in entries:
+        name = entry[0]
+        if name in seen:
+            continue
+        seen[name] = entry[2]
+        unique.append(entry)
+
+    lines = [
+        "//! The C++ exception classes as values: one per numeric code.",
+        "//!",
+        "//! Generated by `tools/gen_exceptions.py` from",
+        "//! `libraries/protocol/include/graphene/protocol/exceptions.hpp` and",
+        "//! `libraries/chain/include/graphene/chain/exceptions.hpp`. Do not edit.",
+        "//!",
+        "//! The C++ has a class per code (`balance_claim_invalid_claim_amount`,",
+        "//! ...). Rust has no exception class hierarchy, so [`GrapheneException`]",
+        "//! carries the code, the C++ class name and a message, and the constants",
+        "//! below are the classes the macros declared.",
+        "",
+        "use std::fmt;",
+        "",
+        "/// One C++ exception class, as a value.",
+        "#[derive(Clone, Debug, PartialEq, Eq)]",
+        "pub struct GrapheneException {",
+        "    code: i64,",
+        "    name: &'static str,",
+        "    message: String,",
+        "}",
+        "",
+        "impl GrapheneException {",
+        "    /// The exception of `code`, with a message. An unknown code keeps",
+        "    /// `fc::exception` as its name, like the C++ factory.",
+        "    pub fn new(code: i64, message: impl Into<String>) -> GrapheneException {",
+        "        GrapheneException {",
+        "            code,",
+        '            name: exception_name(code).unwrap_or("fc::exception"),',
+        "            message: message.into(),",
+        "        }",
+        "    }",
+        "",
+        "    /// The C++ `code_value()`.",
+        "    pub fn code(&self) -> i64 {",
+        "        self.code",
+        "    }",
+        "",
+        "    /// The C++ class name.",
+        "    pub fn name(&self) -> &'static str {",
+        "        self.name",
+        "    }",
+        "",
+        "    /// The message.",
+        "    pub fn message(&self) -> &str {",
+        "        &self.message",
+        "    }",
+        "",
+        "    /// Whether this is an instance of the named class.",
+        "    pub fn is_a(&self, name: &str) -> bool {",
+        "        self.name == name",
+        "    }",
+        "",
+        "    /// The C++ `what()`: the name and the message.",
+        "    pub fn what(&self) -> String {",
+        "        format!(\"{}: {}\", self.name, self.message)",
+        "    }",
+        "}",
+        "",
+        "impl fmt::Display for GrapheneException {",
+        "    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {",
+        "        f.write_str(&self.what())",
+        "    }",
+        "}",
+        "",
+        "impl std::error::Error for GrapheneException {}",
+        "",
+        "/// Every declared exception, as `(code, name)`, in declaration order.",
+        "pub const EXCEPTIONS: &[(i64, &str)] = &[",
+    ]
+    for name, _parent, code in unique:
+        lines.append(f'    ({code}, "{name}"),')
+    lines += [
+        "];",
+        "",
+        "/// The C++ class name of `code`, if there is one.",
+        "pub fn exception_name(code: i64) -> Option<&'static str> {",
+        "    EXCEPTIONS",
+        "        .iter()",
+        "        .find(|(declared, _)| *declared == code)",
+        "        .map(|(_, name)| *name)",
+        "}",
+        "",
+        "/// The C++ code of a class name, if there is one.",
+        "pub fn exception_code(name: &str) -> Option<i64> {",
+        "    EXCEPTIONS",
+        "        .iter()",
+        "        .find(|(_, declared)| *declared == name)",
+        "        .map(|(code, _)| *code)",
+        "}",
+        "",
+        "// One constant per class, like the C++ identifiers.",
+    ]
+    emitted: set[str] = set()
+    for name, _parent, code in unique:
+        constant = constant_name(name)
+        if constant in emitted:
+            continue
+        emitted.add(constant)
+        lines.append(f"/// `{name}` ({code}).")
+        lines.append(f"pub const {constant}: i64 = {code};")
+    lines += [
+        "",
+        "#[cfg(test)]",
+        "mod tests {",
+        "    use super::*;",
+        "",
+        "    #[test]",
+        "    fn names_and_codes_round_trip() {",
+        "        for (code, name) in EXCEPTIONS {",
+        "            // A code can repeat: transfer is operation 0, so its base",
+        "            // exceptions share the codes of operation_validate/evaluate.",
+        "            assert_eq!(exception_code(name), Some(*code), \"{name}\");",
+        "            assert!(exception_name(*code).is_some(), \"{code}\");",
+        "        }",
+        "        assert_eq!(exception_name(3_040_000), Some(\"operation_validate_exception\"));",
+        "        assert_eq!(exception_name(3_050_000), Some(\"operation_evaluate_exception\"));",
+        "    }",
+        "",
+        "    #[test]",
+        "    fn an_unknown_code_is_not_found() {",
+        "        assert_eq!(exception_name(-1), None);",
+        "        assert_eq!(exception_code(\"not_an_exception\"), None);",
+        "    }",
+        "",
+        "    #[test]",
+        "    fn the_balance_claim_code_is_the_cpp_one() {",
+        "        // 3050000 + 100 * 37 (balance_claim's tag) + 2.",
+        "        assert_eq!(BALANCE_CLAIM_INVALID_CLAIM_AMOUNT, 3_053_702);",
+        "        let error = GrapheneException::new(BALANCE_CLAIM_INVALID_CLAIM_AMOUNT, \"Etc\");",
+        "        assert!(error.is_a(\"balance_claim_invalid_claim_amount\"));",
+        "        assert_eq!(error.what(), \"balance_claim_invalid_claim_amount: Etc\");",
+        "    }",
+        "}",
+        "",
+    ]
+
+    with open(OUTPUT, "w", encoding="utf-8") as handle:
+        handle.write("\n".join(lines))
+    print(f"wrote {OUTPUT} ({len(unique)} exceptions)")
+
+
+if __name__ == "__main__":
+    main()

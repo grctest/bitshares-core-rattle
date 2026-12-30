@@ -1,0 +1,43 @@
+//! `app-core`: the BitShares application object, the plugin lifecycle, the
+//! configuration utilities and the API surface.
+//!
+//! Migrated from `libraries/app`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `include/graphene/app/plugin.hpp`, `plugin.cpp` | [`plugin`] |
+//! | `include/graphene/app/application.hpp`, `application.cpp`, `application_impl.hxx` | [`application`] |
+//! | `include/graphene/app/api_access.hpp` | [`application`] (`ApiAccess`, `ApiAccessInfo`) |
+//! | `include/graphene/app/config_util.hpp`, `config_util.cpp` | [`config_util`] |
+//! | `include/graphene/app/util.hpp`, `util.cpp` | [`util`] |
+//! | `include/graphene/app/api.hpp`, `api.cpp` | [`api`] |
+//! | `include/graphene/app/api_objects.hpp`, `api_objects.cpp` | [`api_objects`] |
+//! | `include/graphene/app/database_api.hpp`, `database_api.cpp`, `database_api_helper.hxx`, `database_api_impl.hxx` | [`database_api`] |
+//!
+//! ## Waves
+//!
+//! Wave A was the skeleton: the application object, plugin registration and
+//! lifecycle, option registration, API-access configuration, configuration
+//! file handling and the small formatting helpers.
+//!
+//! Wave B adds the API surface: the login API and its access control, the API
+//! sets of `api.cpp`, their value types, and the `database_api` read surface
+//! with its helper.
+//!
+//! Later waves add:
+//!
+//! - the concrete plugins, which live in their own crates and are registered
+//!   by the programs. [`plugin::PluginRegistry`] is the interface they use;
+//! - the P2P bridge (`node_delegate`) and the websocket RPC servers, which
+//!   need the node and API layers.
+#![targets("x86_64-linux")]
+#![dialect(Rust)]
+
+pub mod api;
+pub mod api_objects;
+pub mod application;
+pub mod config_util;
+pub mod database_api;
+pub mod p2p_delegate;
+pub mod plugin;
+pub mod util;

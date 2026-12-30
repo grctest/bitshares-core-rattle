@@ -1,0 +1,9 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+rattle_library(
+    name = "fc_io",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+    ],
+)

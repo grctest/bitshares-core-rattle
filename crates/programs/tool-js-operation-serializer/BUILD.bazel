@@ -1,0 +1,18 @@
+load("@rattle//bazel:rules.bzl", "rattle_library", "rattle_binary")
+
+# Port of programs/js_operation_serializer: the operation serializer used by
+# the web wallet.
+rattle_library(
+    name = "tool_js_operation_serializer",
+    deps = [
+        "@rattle//library/std",
+        "//crates/protocol/protocol:protocol",
+    ],
+)
+
+rattle_binary(
+    name = "js_operation_serializer",
+    root = "src/main.rt",
+    srcs = ["src/main.rt"],
+    deps = [":tool_js_operation_serializer", "@rattle//library/std"],
+)

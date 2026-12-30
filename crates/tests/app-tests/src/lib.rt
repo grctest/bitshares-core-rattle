@@ -1,0 +1,12 @@
+#![dialect(Rust)]
+//! `app-tests`: the `tests/app` Boost.Test suite, ported.
+//!
+//! The C++ has one file, `tests/app/main.cpp`, so the crate has one module,
+//! [`app`]. It holds the four `load_configuration_options_*` cases plus the
+//! active `five_node_network` and `application_impl_breakout` cases.
+//!
+//! Check with `python3 tools/rust_check.py app-tests` or
+//! `python3 tools/rattle_tests.py app-tests`.
+#![targets("x86_64-linux")]
+
+pub mod app;

@@ -1,0 +1,17 @@
+{"id": "empty", "input_hex": "", "output_hex": "2222"}
+{"id": "plain-ascii", "input_hex": "68656c6c6f2c20776f726c64", "output_hex": "2268656c6c6f2c20776f726c6422"}
+{"id": "digits-and-punctuation", "input_hex": "30313233343536373839207b7d5b5d28293b3a2e2c", "output_hex": "2230313233343536373839207b7d5b5d28293b3a2e2c22"}
+{"id": "double-quote", "input_hex": "7361792022686922", "output_hex": "22736179205c2268695c2222"}
+{"id": "backslash", "input_hex": "633a5c706174685c746f5c66696c65", "output_hex": "22633a5c5c706174685c5c746f5c5c66696c6522"}
+{"id": "bell", "input_hex": "07", "output_hex": "225c6122"}
+{"id": "backspace", "input_hex": "08", "output_hex": "225c6222"}
+{"id": "tab", "input_hex": "09", "output_hex": "225c7422"}
+{"id": "newline", "input_hex": "0a", "output_hex": "225c6e22"}
+{"id": "vertical-tab", "input_hex": "0b", "output_hex": "225c7622"}
+{"id": "form-feed", "input_hex": "0c", "output_hex": "225c6622"}
+{"id": "carriage-return", "input_hex": "0d", "output_hex": "225c7222"}
+{"id": "all-special", "input_hex": "0708090a0b0c0d5c22", "output_hex": "225c615c625c745c6e5c765c665c725c5c5c2222"}
+{"id": "nul-in-middle", "input_hex": "610062", "output_hex": "2261006222"}
+{"id": "every-byte", "input_hex": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff", "output_hex": "22000102030405065c615c625c745c6e5c765c665c720e0f101112131415161718191a1b1c1d1e1f20215c22232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff22"}
+{"id": "utf8-text", "input_hex": "68c3a96c6c6f20e2869220e4b896e7958c", "output_hex": "2268c3a96c6c6f20e2869220e4b896e7958c22"}
+{"id": "escaped-then-special", "input_hex": "5c6e206973206e6f742061206e65776c696e65", "output_hex": "225c5c6e206973206e6f742061206e65776c696e6522"}

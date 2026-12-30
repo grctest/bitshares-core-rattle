@@ -1,0 +1,19 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+
+# Port of libraries/plugins/market_history: the market, bucket and
+# liquidity-pool history objects, their indices, the plugin that fills them,
+# and the history API methods that read them.
+rattle_library(
+    name = "plugin_market_history",
+    deps = [
+        "@rattle//library/std",
+        "//crates/platform/fc-base:fc_base",
+        "//crates/platform/fc-io:fc_io",
+        "//crates/platform/util-misc:util_misc",
+        "//crates/protocol/protocol:protocol",
+        "//crates/db/db-core:db_core",
+        "//crates/chain/chain-types:chain_types",
+        "//crates/chain/chain-core:chain_core",
+        "//crates/app/app-core:app_core",
+    ],
+)

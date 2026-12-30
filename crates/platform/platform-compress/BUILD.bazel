@@ -1,0 +1,15 @@
+load("@rattle//bazel:rules.bzl", "rattle_library")
+load("@rules_cc//cc:cc_library.bzl", "cc_library")
+
+rattle_library(
+    name = "platform_compress",
+    deps = ["@rattle//library/std"],
+    cc_deps = [":miniz"],
+)
+
+# Bundled miniz C compressor, matching fc::zlib_compress byte for byte.
+cc_library(
+    name = "miniz",
+    srcs = ["c/miniz_wrapper.c"],
+    hdrs = ["c/miniz.c"],
+)

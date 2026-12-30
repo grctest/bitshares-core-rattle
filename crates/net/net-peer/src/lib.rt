@@ -1,0 +1,23 @@
+#![dialect(Rust)]
+//! `net-peer`: peer connections, the transport handshake and encryption, and
+//! the peer database.
+//!
+//! Migrated from `libraries/net`:
+//!
+//! | module | C++ sources |
+//! |---|---|
+//! | [`stcp_socket`] | `stcp_socket.cpp`, `stcp_socket.hpp` |
+//! | [`message_oriented_connection`] | `message_oriented_connection.cpp`, `message_oriented_connection.hpp` |
+//! | [`peer_connection`] | `peer_connection.cpp`, `peer_connection.hpp` |
+//! | [`peer_database`] | `peer_database.cpp`, `peer_database.hpp` |
+//!
+//! The Rust dialect is used first, as in `net-core`. The C++ code is driven by
+//! fc's cooperative futures and threads; these ports use blocking `std`
+//! sockets and `std::sync`/`std::thread` for the concurrency, so callers run
+//! the blocking loops on their own threads.
+#![targets("x86_64-linux")]
+
+pub mod message_oriented_connection;
+pub mod peer_connection;
+pub mod peer_database;
+pub mod stcp_socket;

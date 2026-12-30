@@ -1,0 +1,20 @@
+#![dialect(Rust)]
+//! `wallet-cli`: the `cli_wallet` program.
+//!
+//! Migrated from `programs/cli_wallet/main.cpp`:
+//!
+//! | C++ | Here |
+//! |---|---|
+//! | `boost::program_options` setup | [`options`] |
+//! | the interactive `fc::rpc::cli` | [`cli`] |
+//!
+//! [`cli::run`] takes any [`wallet_api::remote::RemoteNode`] so tests use the
+//! in-memory fixture; [`cli::run_binary`] connects the real
+//! [`wallet_api::websocket::WebsocketRemote`] over the node websocket API.
+//! The wallet-side `--rpc-*` options start WebSocket, plain-HTTP and TLS
+//! JSON-RPC listeners through [`rpc::WalletRpcService`].
+#![targets("x86_64-linux")]
+
+pub mod options;
+pub mod cli;
+pub mod rpc;
